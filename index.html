@@ -1,0 +1,2571 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Таверна Мастера — карточные бои D&D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#0b0907; --panel:#15110d; --panel-2:#100c09;
+  --line:#3a2f22; --line-2:#57462f;
+  --gold:#b08d4f; --gold-l:#d8b978; --text:#cbbd9f; --muted:#8a7c62;
+  --blood:#8e2b25;
+}
+html,body{height:100%}
+body{
+  margin:0; min-height:100%;
+  font-family:'EB Garamond',Georgia,serif; font-size:17px;
+  color:var(--text);
+  background:
+    radial-gradient(1100px 620px at 50% -10%, #221a12 0%, #100c09 45%, #070504 100%),
+    var(--bg);
+  background-attachment:fixed;
+}
+body::before{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:1;
+  background-image:radial-gradient(rgba(255,255,255,.022) 1px, transparent 1px);
+  background-size:3px 3px;
+}
+main{position:relative; z-index:2; padding:26px 22px 70px; max-width:1260px; margin:0 auto}
+h1,h2,h3{font-family:Cinzel,serif; font-weight:700}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:50; display:flex; gap:18px; align-items:center; flex-wrap:wrap;
+  padding:12px 22px; border-bottom:1px solid var(--gold);
+  background:rgba(11,9,7,.95); backdrop-filter:blur(6px);
+  box-shadow:0 6px 26px rgba(0,0,0,.65);
+}
+.topbar.is-hidden{display:none}
+.brand{font-family:Cinzel,serif; font-weight:700; font-size:16px; color:var(--gold-l); letter-spacing:.16em; text-transform:uppercase; line-height:1.2}
+.brand small{display:block; font-family:'EB Garamond',serif; font-weight:400; font-size:12px; color:var(--muted); letter-spacing:.06em; text-transform:none}
+.tabs{display:flex; gap:2px; margin-left:auto; flex-wrap:wrap}
+.tab{
+  font-family:Cinzel,serif; font-size:11.5px; letter-spacing:.12em; text-transform:uppercase;
+  padding:9px 13px; border:none; border-bottom:1px solid transparent; background:none;
+  color:var(--muted); cursor:pointer; transition:.15s;
+}
+.tab:hover{color:var(--text)}
+.tab.is-active{color:var(--gold-l); border-bottom-color:var(--gold)}
+.who{display:flex; align-items:center; gap:10px}
+.who__name{font-family:Cinzel,serif; font-size:12px; letter-spacing:.08em; color:var(--text); display:flex; align-items:center; gap:6px; text-transform:uppercase}
+.badge{font-family:Cinzel,serif; font-size:9.5px; background:none; border:1px solid var(--gold); color:var(--gold-l); padding:1px 6px; border-radius:2px; font-weight:700; letter-spacing:.12em}
+.codechip{font-family:Cinzel,serif; letter-spacing:.28em; font-size:12px; color:var(--gold); border:1px solid var(--line-2); padding:4px 9px; border-radius:2px}
+
+/* ---------- buttons ---------- */
+.btn{
+  font-family:Cinzel,serif; font-size:12px; letter-spacing:.1em; text-transform:uppercase; cursor:pointer;
+  padding:9px 16px; border-radius:2px; border:1px solid var(--line-2);
+  background:linear-gradient(#1e1711,#14100c); color:var(--text); transition:.15s;
+}
+.btn:hover{border-color:var(--gold); color:var(--gold-l)}
+.btn--gold{border-color:var(--gold); color:#f0dfb4; background:linear-gradient(#3a2d18,#241a0e)}
+.btn--gold:hover{background:linear-gradient(#4a3a1f,#2c2011); color:#ffeec2}
+.btn--danger{border-color:#6d2622; color:#e0b0aa; background:linear-gradient(#2a1311,#1a0c0a)}
+.btn--danger:hover{border-color:#a5372f; color:#f0c8c0}
+.btn--ghost{background:transparent; border-style:dashed}
+.btn--sm{padding:5px 10px; font-size:10.5px}
+.btn:disabled{opacity:.4; cursor:not-allowed}
+.linkbtn{background:none; border:none; color:var(--gold-l); font-family:Cinzel,serif; font-size:13px; cursor:pointer; padding:0; border-bottom:1px solid var(--line-2); letter-spacing:.06em}
+.linkbtn:hover{border-color:var(--gold); color:#ffeec2}
+
+/* ---------- forms ---------- */
+label{display:block; font-family:Cinzel,serif; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:6px}
+input,select,textarea{
+  font-family:'EB Garamond',Georgia,serif; font-size:16px; color:#ddd0b4; width:100%;
+  background:#0d0a08; border:1px solid var(--line); border-radius:2px; padding:8px 10px; outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--gold); box-shadow:0 0 0 1px rgba(176,141,79,.35)}
+textarea{resize:vertical}
+.field{margin-bottom:14px}
+.form__grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 16px}
+.field--wide{grid-column:1/-1}
+.form__actions{display:flex; gap:10px; margin-top:6px}
+@media(max-width:820px){.form__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+select.mini{padding:4px 6px; font-size:13px; font-family:'EB Garamond',serif}
+
+/* ---------- panels ---------- */
+.panel{
+  background:linear-gradient(180deg,#16120e,#0f0c09); border:1px solid var(--line); border-radius:2px;
+  padding:22px; box-shadow:0 14px 34px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.02);
+}
+.panel h2{font-size:13px; margin:0 0 14px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold-l)}
+.panel--dark{background:linear-gradient(180deg,#16120e,#0f0c09); border-color:var(--line); color:var(--text)}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:20px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.hint{font-size:14.5px; color:var(--muted); font-style:italic; margin:0 0 16px; line-height:1.45}
+.center{text-align:center; margin-top:22px}
+.rule{height:1px; background:var(--line); margin:16px 0; border:0}
+
+/* ---------- home ---------- */
+.hero{text-align:center; padding:36px 10px 26px}
+.hero h1{
+  font-size:clamp(30px,5.4vw,52px); margin:0; color:var(--gold-l); letter-spacing:.16em; text-transform:uppercase;
+  text-shadow:0 2px 0 rgba(0,0,0,.6), 0 0 40px rgba(176,141,79,.22);
+}
+.hero p{max-width:620px; margin:16px auto 0; color:var(--muted); font-size:18px; line-height:1.5; font-style:italic}
+.list{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px}
+.list li{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.tag{font-family:Cinzel,serif; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); border:1px solid var(--line-2); padding:2px 7px; border-radius:2px; white-space:nowrap}
+
+/* ---------- views ---------- */
+.view{display:flex; flex-direction:column; gap:20px}
+.view__head{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap}
+.sect{font-family:Cinzel,serif; color:var(--gold-l); letter-spacing:.16em; font-size:13px; text-transform:uppercase; margin:0}
+.empty{color:var(--muted); font-style:italic; padding:26px 0; text-align:center}
+.card-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(186px,1fr)); gap:20px}
+
+/* ---------- cards ---------- */
+.card{
+  position:relative; display:flex; flex-direction:column; gap:6px;
+  padding:18px 12px 10px; border:1px solid #8a7a58; border-radius:2px;
+  background:linear-gradient(165deg,#e6dabe,#d2c29d);
+  min-height:252px; box-shadow:0 6px 18px rgba(0,0,0,.6);
+  transition:transform .15s, box-shadow .15s;
+}
+.card::before{content:''; position:absolute; inset:4px; border:1px solid rgba(120,100,66,.55); border-radius:1px; pointer-events:none}
+.card:hover{transform:translateY(-2px); box-shadow:0 14px 26px rgba(0,0,0,.7)}
+.rarity-rare{border-color:#4f6e8c}
+.rarity-epic{border-color:#6a4d86}
+.rarity-legendary{border-color:#b08d4f; box-shadow:0 6px 20px rgba(0,0,0,.6), 0 0 20px rgba(176,141,79,.3)}
+.card__cost{
+  position:absolute; top:9px; left:9px; width:23px; height:23px; border-radius:2px;
+  display:grid; place-items:center; font-family:Cinzel,serif; font-weight:700; font-size:13px;
+  color:#2a1c0e; border:1px solid #7a6a48; background:rgba(180,150,90,.42); z-index:1;
+}
+.card__glyph{font-size:21px; text-align:center; line-height:1; margin:2px 0 2px; opacity:.85; letter-spacing:.05em}
+.card__title{font-family:Cinzel,serif; font-size:13px; font-weight:700; text-align:center; margin:0; color:#241a0e; letter-spacing:.06em; text-transform:uppercase}
+.card__type{
+  font-family:Cinzel,serif; font-size:9.5px; text-transform:uppercase; letter-spacing:.12em; text-align:center;
+  border-top:1px solid rgba(120,100,66,.5); border-bottom:1px solid rgba(120,100,66,.5); padding:4px 0; color:#5a4527;
+}
+.card__text{font-size:13.5px; line-height:1.4; margin:0; flex:1; color:#3a2a18; font-style:italic}
+.card__stats{display:flex; gap:6px; flex-wrap:wrap; justify-content:center}
+.stat{font-family:Cinzel,serif; font-size:10px; font-weight:700; letter-spacing:.06em; padding:2px 8px; border-radius:2px; border:1px solid rgba(90,70,40,.35); background:rgba(0,0,0,.05)}
+.stat--dmg{color:#8b1a1a}
+.stat--heal{color:#2f6b3a}
+.stat--block{color:#2f5d6b}
+.stat--roll{color:#6b4a1f}
+.card__foot{font-size:10.5px; text-align:center; color:#7a6547; font-style:italic; border-top:1px solid rgba(120,100,66,.4); padding-top:5px; letter-spacing:.03em}
+.card__note{font-size:11px; text-align:center; color:#7c1c1c; background:rgba(124,28,28,.1); border-radius:2px; padding:3px 5px}
+.card__actions{display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-top:4px}
+.card--playable{cursor:pointer}
+.card--playable:hover{box-shadow:0 14px 30px rgba(0,0,0,.7), 0 0 0 1px var(--gold)}
+.card--tired{opacity:.5; filter:grayscale(.4)}
+.card--preview{max-width:236px}
+
+/* ---------- battle ---------- */
+.battle{display:grid; grid-template-columns:250px minmax(0,1fr) 250px; gap:20px; align-items:start}
+@media(max-width:1080px){.battle{grid-template-columns:1fr}}
+.fighters{display:flex; flex-direction:column; gap:10px}
+.fighter{background:linear-gradient(#1a1510,#120e0a); border:1px solid var(--line); border-radius:2px; padding:12px; transition:.15s}
+.fighter.is-turn{border-color:var(--gold); box-shadow:0 0 0 1px rgba(176,141,79,.3), 0 0 22px rgba(176,141,79,.15)}
+.fighter.is-dead{opacity:.4; filter:grayscale(1)}
+.fighter.is-target{outline:1px dashed var(--gold); outline-offset:3px}
+.fighter__name{font-family:Cinzel,serif; font-size:12px; letter-spacing:.08em; text-transform:uppercase; display:flex; align-items:center; gap:8px; margin-bottom:8px; color:var(--gold-l)}
+.hpbar{position:relative; height:14px; background:#0a0705; border:1px solid var(--line); border-radius:2px; overflow:hidden}
+.hpbar i{position:absolute; inset:0; width:100%; background:linear-gradient(#a8322a,#6d1c18); transition:width .35s}
+.hpbar span{position:absolute; inset:0; display:grid; place-items:center; font-family:Cinzel,serif; font-size:10px; letter-spacing:.08em; color:#f4e6cc; text-shadow:0 1px 2px #000}
+.fighter__meta{font-size:13px; color:var(--muted); margin-top:7px; line-height:1.4}
+
+.monsters{display:flex; flex-direction:column; gap:14px}
+.monster{
+  position:relative; background:linear-gradient(#1a1510,#120e0a); border:1px solid var(--line);
+  border-radius:2px; padding:10px; display:flex; flex-direction:column; gap:8px;
+  transition:.15s; cursor:pointer;
+}
+.monster.is-turn{border-color:#a8322a; box-shadow:0 0 24px rgba(168,50,42,.28)}
+.monster.is-dead{opacity:.32; filter:grayscale(1); cursor:default}
+.monster.is-target{outline:1px dashed var(--gold); outline-offset:3px}
+.monster__img{height:132px; border-radius:2px; overflow:hidden; background:#0a0705; display:grid; place-items:center; border:1px solid var(--line)}
+.monster__img img{width:100%; height:100%; object-fit:cover; display:block; filter:saturate(.92) contrast(1.03)}
+.monster__img span{font-size:36px; opacity:.35}
+.monster__name{font-family:Cinzel,serif; font-size:12px; letter-spacing:.08em; text-transform:uppercase; margin:0; color:var(--gold-l)}
+.monster__meta{font-size:13px; color:var(--muted)}
+.monster__text{font-size:13px; color:#7d7057; font-style:italic; margin:0}
+.monster__skills{font-size:12.5px; color:#a8925f}
+
+.turnbar{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:16px}
+.turnbar b{font-family:Cinzel,serif; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--gold-l)}
+.ap{display:flex; gap:5px; align-items:center}
+.pip{width:12px; height:12px; border-radius:2px; border:1px solid var(--line-2); background:#0d0a08; transform:rotate(45deg)}
+.pip.on{background:var(--gold); border-color:var(--gold-l); box-shadow:0 0 8px rgba(176,141,79,.55)}
+.log{list-style:none; margin:16px 0 0; padding:0; max-height:290px; overflow:auto; display:flex; flex-direction:column; gap:7px}
+.log li{font-size:14px; color:var(--muted); border-left:1px solid var(--line); padding:4px 0 4px 12px; line-height:1.45}
+.log li:first-child{color:var(--text); border-color:var(--gold)}
+.banner{
+  background:linear-gradient(#1e1711,#120e0a); border:1px solid var(--gold);
+  border-radius:2px; padding:18px; text-align:center; margin-bottom:16px;
+}
+.banner b{font-family:Cinzel,serif; color:var(--gold-l); font-size:18px; letter-spacing:.12em; text-transform:uppercase}
+
+/* ---------- bestiary ---------- */
+.monster-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:16px}
+.mon-preview{height:150px; border-radius:2px; overflow:hidden; background:#0a0705; border:1px solid var(--line); display:grid; place-items:center}
+.mon-preview img{width:100%; height:100%; object-fit:cover}
+.mon-preview .empty{padding:0}
+
+/* ---------- party editor ---------- */
+.deckpick{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:6px; margin-bottom:6px}
+.pick{display:flex; align-items:center; gap:8px; font-family:'EB Garamond',serif; font-size:14px;
+  text-transform:none; letter-spacing:0; color:var(--text); background:rgba(0,0,0,.25);
+  border:1px solid var(--line); border-radius:2px; padding:6px 9px; cursor:pointer; margin:0}
+.pick input{width:15px; height:15px; flex:none; accent-color:#b08d4f}
+.pick:hover{border-color:var(--line-2)}
+.pick em{font-style:normal; color:var(--muted); font-size:12px; margin-left:auto}
+
+/* ---------- result & rewards ---------- */
+.result{text-align:center; padding:30px 22px; border:1px solid var(--gold); background:linear-gradient(#1e1711,#120e0a); box-shadow:0 0 44px rgba(176,141,79,.14)}
+.result--lose{border-color:#6d2622; box-shadow:0 0 44px rgba(140,40,36,.16)}
+.result h1{font-family:Cinzel,serif; font-size:clamp(26px,4.6vw,40px); letter-spacing:.22em; margin:0; color:var(--gold-l); text-transform:uppercase}
+.result--lose h1{color:#c9584e}
+.result p{margin:12px 0 0; color:var(--muted); font-style:italic}
+.reward-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:14px}
+.item{background:linear-gradient(#1a1510,#120e0a); border:1px solid var(--line); border-radius:2px; padding:12px; display:flex; flex-direction:column; gap:6px}
+.item--common{border-color:#6a5f48}
+.item--uncommon{border-color:#4f7a4f}
+.item--rare{border-color:#4f6e8c}
+.item--veryrare{border-color:#6a4d86}
+.item--legendary{border-color:#b08d4f; box-shadow:0 0 16px rgba(176,141,79,.22)}
+.item__name{font-family:Cinzel,serif; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--gold-l)}
+.item__rar{font-family:Cinzel,serif; font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+.item__text{font-size:14px; color:var(--text); font-style:italic; margin:0; line-height:1.4; flex:1}
+.item .btn{align-self:flex-start; margin-top:4px}
+
+/* ---------- blind overlay ---------- */
+.blind{position:fixed; inset:0; z-index:600; background:#000; opacity:0; transition:opacity 1.5s ease;
+  display:flex; align-items:center; justify-content:center; padding:30px; overflow:auto}
+.blind.is-on{opacity:1}
+.blind.is-hidden{display:none}
+.blind__wait{font-family:Cinzel,serif; letter-spacing:.2em; text-transform:uppercase; color:#5a4f3c; font-size:13px; text-align:center; animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:.85}}
+.blind__panel{max-width:920px; width:100%}
+
+/* ---------- dice ---------- */
+.dice-layer{
+  position:fixed; inset:0; z-index:300; display:grid; place-items:center;
+  background:rgba(6,4,3,.82); backdrop-filter:blur(3px);
+}
+.dice-layer.is-hidden{display:none}
+.dice-box{text-align:center; padding:26px 34px}
+.dice-sub{font-family:Cinzel,serif; font-size:12px; color:var(--muted); letter-spacing:.14em; text-transform:uppercase; margin-bottom:16px}
+.die{position:relative; width:176px; height:176px; margin:0 auto}
+.die svg{width:100%; height:100%; display:block; filter:drop-shadow(0 0 20px rgba(176,141,79,.3))}
+.die__num{
+  position:absolute; inset:0; display:grid; place-items:center;
+  font-family:Cinzel,serif; font-weight:900; font-size:56px; color:#e8d3a4;
+  text-shadow:0 3px 12px rgba(0,0,0,.9);
+}
+.die.is-rolling{animation:dieRoll .5s linear infinite}
+@keyframes dieRoll{0%{transform:rotate(0deg) scale(1)}50%{transform:rotate(180deg) scale(1.07)}100%{transform:rotate(360deg) scale(1)}}
+.die.is-landed{animation:dieLand .35s ease-out}
+@keyframes dieLand{0%{transform:scale(1.26) rotate(-8deg)}100%{transform:scale(1) rotate(0)}}
+.die.is-crit svg{filter:drop-shadow(0 0 32px rgba(255,196,60,.9))}
+.die.is-crit .die__num{color:#ffe066; text-shadow:0 0 26px #ffb400, 0 0 60px #ff8c00}
+.die.is-fail .die__num{color:#c96a62}
+.dice-result{margin-top:18px; font-family:Cinzel,serif; font-size:15px; color:var(--text); min-height:22px; letter-spacing:.06em}
+.dice-result.is-crit{color:#ffd24a; text-shadow:0 0 18px rgba(255,180,0,.55)}
+.dice-result.is-fail{color:#c96a62}
+
+/* ---------- hit effects ---------- */
+#fxLayer{position:fixed; inset:0; z-index:250; pointer-events:none; overflow:hidden}
+.fx-num{
+  position:absolute; transform:translate(-50%,0); font-family:Cinzel,serif; font-weight:900;
+  font-size:26px; color:#e8c97a; text-shadow:0 2px 10px #000, 0 0 18px rgba(232,201,122,.55);
+  animation:fxNum 1.05s ease-out forwards; white-space:nowrap; letter-spacing:.04em;
+}
+.fx-num.crit{font-size:38px; color:#ffd76a; text-shadow:0 2px 14px #000, 0 0 26px rgba(255,180,0,.8)}
+.fx-num.hurt{color:#e0605a; text-shadow:0 2px 10px #000, 0 0 20px rgba(224,96,90,.6)}
+.fx-num.heal{color:#8fbf7a; text-shadow:0 2px 10px #000, 0 0 18px rgba(143,191,122,.5)}
+.fx-num.miss{color:#8a8078; font-size:19px; text-shadow:0 2px 8px #000}
+.fx-num.block{color:#7fa8c4; font-size:20px; text-shadow:0 2px 8px #000}
+@keyframes fxNum{
+  0%{opacity:0; transform:translate(-50%,12px) scale(.7)}
+  22%{opacity:1; transform:translate(-50%,-6px) scale(1.14)}
+  100%{opacity:0; transform:translate(-50%,-54px) scale(1)}
+}
+.fx-slash{
+  position:absolute; width:180px; height:5px; margin:-2.5px 0 0 -90px; transform-origin:center;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),#ffd76a,rgba(255,255,255,.95),transparent);
+  filter:drop-shadow(0 0 9px #ffb347); border-radius:3px;
+  animation:fxSlash .46s ease-out forwards;
+}
+.fx-slash.alt{animation-name:fxSlashAlt}
+.fx-slash.hurt{background:linear-gradient(90deg,transparent,#ff8a7a,#e0453c,#ff8a7a,transparent); filter:drop-shadow(0 0 9px #b3271f)}
+.fx-slash.hurt.alt{animation-name:fxSlashAlt}
+@keyframes fxSlash{
+  0%{opacity:0; transform:rotate(-38deg) scaleX(.08)}
+  25%{opacity:1; transform:rotate(-38deg) scaleX(1)}
+  100%{opacity:0; transform:rotate(-38deg) scaleX(1.12)}
+}
+@keyframes fxSlashAlt{
+  0%{opacity:0; transform:rotate(32deg) scaleX(.08)}
+  25%{opacity:1; transform:rotate(32deg) scaleX(1)}
+  100%{opacity:0; transform:rotate(32deg) scaleX(1.12)}
+}
+.fx-spark{
+  position:absolute; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%;
+  background:#ffd76a; box-shadow:0 0 10px #ffb347;
+  animation:fxSpark .78s ease-out forwards;
+}
+.fx-spark.blood{background:#c0392b; box-shadow:0 0 10px #7a1f1f}
+.fx-spark.heal{background:#8fbf7a; box-shadow:0 0 10px #4a7a3a}
+.fx-spark.block{background:#7fa8c4; box-shadow:0 0 10px #2f5d6b}
+@keyframes fxSpark{
+  0%{opacity:1; transform:translate(0,0) scale(1)}
+  100%{opacity:0; transform:translate(var(--dx),var(--dy)) scale(.28)}
+}
+.fx-flash{position:absolute; inset:0; pointer-events:none; animation:fxFlash .5s ease-out forwards}
+.fx-flash.hurt{background:radial-gradient(circle at 50% 50%, rgba(150,20,16,0) 32%, rgba(150,20,16,.6) 100%)}
+.fx-flash.crit{background:radial-gradient(circle at 50% 50%, rgba(255,200,80,.28) 0%, rgba(255,160,20,0) 62%)}
+@keyframes fxFlash{0%{opacity:0} 22%{opacity:1} 100%{opacity:0}}
+
+body.shake{animation:shakeSm .38s ease-in-out}
+body.shake-big{animation:shakeBg .5s ease-in-out}
+@keyframes shakeSm{
+  0%,100%{transform:translate(0,0)}
+  25%{transform:translate(-3px,2px)}
+  50%{transform:translate(3px,-2px)}
+  75%{transform:translate(-2px,-1px)}
+}
+@keyframes shakeBg{
+  0%,100%{transform:translate(0,0)}
+  15%{transform:translate(-7px,4px)}
+  35%{transform:translate(7px,-5px)}
+  55%{transform:translate(-5px,-3px)}
+  75%{transform:translate(4px,3px)}
+}
+.monster.is-hit{animation:hitPulse .5s ease-out}
+.fighter.is-hurt{animation:hurtPulse .5s ease-out}
+@keyframes hitPulse{
+  0%{box-shadow:0 0 0 0 rgba(255,130,50,.85), inset 0 0 40px rgba(255,130,50,.45)}
+  100%{box-shadow:0 0 0 24px rgba(255,130,50,0), inset 0 0 0 rgba(255,130,50,0)}
+}
+@keyframes hurtPulse{
+  0%{box-shadow:0 0 0 0 rgba(200,50,44,.9), inset 0 0 44px rgba(200,50,44,.55)}
+  100%{box-shadow:0 0 0 26px rgba(200,50,44,0), inset 0 0 0 rgba(200,50,44,0)}
+}
+
+/* ---------- music host ---------- */
+#musicHost{position:fixed; left:-9999px; top:0; width:1px; height:1px; overflow:hidden; opacity:0; pointer-events:none}
+#musicHost iframe{width:1px; height:1px; border:0}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed; left:50%; bottom:28px; transform:translate(-50%,20px); z-index:700;
+  background:linear-gradient(#1e1711,#120e0a); color:var(--text); border:1px solid var(--line-2);
+  padding:11px 20px; border-radius:2px; font-family:'EB Garamond',serif; font-size:16px;
+  box-shadow:0 12px 30px rgba(0,0,0,.7); opacity:0; pointer-events:none; transition:.25s; max-width:88vw; text-align:center;
+}
+.toast.is-on{opacity:1; transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header id="top" class="topbar is-hidden"></header>
+<main id="app"></main>
+
+<div id="fxLayer"></div>
+<div id="musicHost"></div>
+<div id="blind" class="blind is-hidden"></div>
+
+<div id="diceLayer" class="dice-layer is-hidden">
+  <div class="dice-box">
+    <div class="dice-sub" id="diceSub"></div>
+    <div class="die" id="die">
+      <svg viewBox="0 0 200 200">
+        <g fill="none" stroke="#b08d4f" stroke-width="2.4" stroke-linejoin="round">
+          <polygon points="100,12 176.2,56 176.2,144 100,188 23.8,144 23.8,56"/>
+          <polygon points="150,100 125,143.3 75,143.3 50,100 75,56.7 125,56.7"/>
+          <path d="M100,12 L125,56.7 M100,12 L75,56.7
+                   M176.2,56 L150,100 M176.2,56 L125,56.7
+                   M176.2,144 L150,100 M176.2,144 L125,143.3
+                   M100,188 L125,143.3 M100,188 L75,143.3
+                   M23.8,144 L50,100 M23.8,144 L75,143.3
+                   M23.8,56 L50,100 M23.8,56 L75,56.7"/>
+        </g>
+      </svg>
+      <span class="die__num" id="dieNum">20</span>
+    </div>
+    <div class="dice-result" id="diceRes"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ============================================================
+   Таверна Мастера — карточные бои D&D
+   Сетевая версия: общее состояние живёт на сервере,
+   обновления приходят всем через Server-Sent Events.
+   ============================================================ */
+
+/* ---------- утилиты ---------- */
+const $  = (s, r = document) => r.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const randCode = () => {
+  const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let c = '';
+  for (let i = 0; i < 4; i++) c += a[Math.floor(Math.random() * a.length)];
+  return c;
+};
+const d = n => Math.floor(Math.random() * n) + 1;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffle = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- константы ---------- */
+const TYPES = {
+  attack:  { name: 'Атака',      icon: '⚔', col: '#8b1a1a' },
+  spell:   { name: 'Заклинание', icon: '✦', col: '#4b3b8f' },
+  defense: { name: 'Защита',     icon: '◈', col: '#2f5d6b' },
+  item:    { name: 'Предмет',    icon: '✚', col: '#3e5c3a' },
+  curse:   { name: 'Проклятие',  icon: '☠', col: '#4a1f4a' }
+};
+const RARITY = { common: 'Обычная', rare: 'Редкая', epic: 'Эпическая', legendary: 'Легендарная' };
+const STATUS = { pending: 'на печати ГМ', approved: 'в колоде', rejected: 'отклонена' };
+
+const CLASSES = {
+  warrior: { name: 'Воин',  glyph: '⚔' },
+  mage:    { name: 'Маг',   glyph: '✦' },
+  rogue:   { name: 'Плут',  glyph: '☾' },
+  cleric:  { name: 'Жрец',  glyph: '✚' }
+};
+const CLASS_KEYS = Object.keys(CLASSES);
+
+const BASE_HP = 20, BASE_AC = 12, BASE_AP = 3, HAND = 3;
+
+/* ---------- каталог предметов D&D ---------- */
+const RARITY_ITEM = {
+  common: 'Обычный', uncommon: 'Необычный', rare: 'Редкий',
+  veryrare: 'Очень редкий', legendary: 'Легендарный'
+};
+const ITEMS = [
+  { id:'i01', name:'Зелье лечения', rarity:'common', text:'Восстанавливает 2к4+2 хитов.' },
+  { id:'i02', name:'Верёвка пеньковая', rarity:'common', text:'50 футов, выдержит и гнома в доспехе.' },
+  { id:'i03', name:'Факел', rarity:'common', text:'Горит час, разгоняет тьму на 20 футов.' },
+  { id:'i04', name:'Набор отмычек', rarity:'common', text:'Тонкие крючки в кожаном чехле.' },
+  { id:'i05', name:'Зелье скалолазания', rarity:'common', text:'Лазание без бросков на час.' },
+  { id:'i06', name:'Свиток обнаружения магии', rarity:'common', text:'Чувствует магию в 30 футах.' },
+  { id:'i07', name:'Кремень и огниво', rarity:'common', text:'Искра за один миг.' },
+  { id:'i08', name:'Кошель с 25 зм', rarity:'common', text:'Звенит при каждом шаге.' },
+  { id:'i09', name:'Походный плащ', rarity:'common', text:'Не промокает и греет в холодную ночь.' },
+  { id:'i10', name:'Святая вода', rarity:'common', text:'2к6 урона по нечисти, одна фляга.' },
+
+  { id:'i11', name:'Зелье большого лечения', rarity:'uncommon', text:'Восстанавливает 4к4+4 хитов.' },
+  { id:'i12', name:'Свиток огненного шара', rarity:'uncommon', text:'Одно применение, 8к6 урона.' },
+  { id:'i13', name:'Плащ эльфов', rarity:'uncommon', text:'Преимущество на Скрытность.' },
+  { id:'i14', name:'Сапоги эльфов', rarity:'uncommon', text:'Шаги бесшумны.' },
+  { id:'i15', name:'Перчатки воровства', rarity:'uncommon', text:'Ловкость рук +2.' },
+  { id:'i16', name:'Кольцо защиты', rarity:'uncommon', text:'КД +1.' },
+  { id:'i17', name:'Топор +1', rarity:'uncommon', text:'Магическое оружие, +1 к атаке и урону.' },
+  { id:'i18', name:'Сумка хранения', rarity:'uncommon', text:'Вмещает больше, чем кажется.' },
+
+  { id:'i19', name:'Плащ защиты', rarity:'rare', text:'КД +1, спасброски +1.' },
+  { id:'i20', name:'Кольцо невидимости', rarity:'rare', text:'Невидимость на минуту.' },
+  { id:'i21', name:'Жезл молний', rarity:'rare', text:'Семь зарядов, удар молнии.' },
+  { id:'i22', name:'Доспех +1', rarity:'rare', text:'КД +1 поверх брони.' },
+  { id:'i23', name:'Сапоги скорости', rarity:'rare', text:'Скорость удваивается.' },
+  { id:'i24', name:'Зелье невидимости', rarity:'rare', text:'Невидимость на час.' },
+  { id:'i25', name:'Меч +2', rarity:'rare', text:'Магическое оружие, +2 к атаке и урону.' },
+
+  { id:'i26', name:'Плащ перемещения', rarity:'veryrare', text:'Шаг сквозь пространство.' },
+  { id:'i27', name:'Кольцо регенерации', rarity:'veryrare', text:'Восстанавливает 1к6 хитов в час.' },
+  { id:'i28', name:'Доспех +2', rarity:'veryrare', text:'КД +2.' },
+  { id:'i29', name:'Сфера дракона', rarity:'veryrare', text:'Отголосок древней силы.' },
+
+  { id:'i30', name:'Меч +3', rarity:'legendary', text:'Магическое оружие, +3 к атаке и урону.' },
+  { id:'i31', name:'Кольцо трёх желаний', rarity:'legendary', text:'Три желания, и цена каждому своя.' },
+  { id:'i32', name:'Плащ невидимости', rarity:'legendary', text:'Невидимость, пока не снимешь.' }
+];
+const ALL_ITEM_IDS = ITEMS.map(i => i.id);
+
+/* ---------- стартовая колода: 4 класса × 12 карт ---------- */
+function starterTemplates() {
+  return [
+    /* --- Воин --- */
+    { cls:'warrior', title:'Точный удар',        type:'attack',  rarity:'common', cost:1, dmg:3, heal:0, block:0, roll:true,  glyph:'⚔', text:'Выверенный удар в незащищённое место.' },
+    { cls:'warrior', title:'Щит вперёд',         type:'defense', rarity:'common', cost:1, dmg:0, heal:0, block:4, roll:false, glyph:'◈', text:'Щит вскинут, удар приходится в дерево.' },
+    { cls:'warrior', title:'Рассекающий замах',  type:'attack',  rarity:'common', cost:2, dmg:5, heal:0, block:0, roll:true,  glyph:'⚔', text:'Широкий замах, от которого трещат щиты.' },
+    { cls:'warrior', title:'Боевой клич',        type:'defense', rarity:'common', cost:1, dmg:0, heal:0, block:3, roll:false, glyph:'◈', text:'Клич поднимает дух и сбивает врага с шага.' },
+    { cls:'warrior', title:'Сокрушающий удар',   type:'attack',  rarity:'rare',   cost:3, dmg:8, heal:0, block:0, roll:true,  glyph:'⚔', text:'Всё тело вложено в один удар.' },
+    { cls:'warrior', title:'Второе дыхание',     type:'item',    rarity:'common', cost:2, dmg:0, heal:5, block:0, roll:false, glyph:'✚', text:'Перевести дух и снова встать в строй.' },
+    { cls:'warrior', title:'Толчок щитом',       type:'attack',  rarity:'common', cost:1, dmg:2, heal:0, block:0, roll:true,  glyph:'⚔', text:'Короткий удар кромкой щита в грудь.' },
+    { cls:'warrior', title:'Стойка стража',      type:'defense', rarity:'common', cost:1, dmg:0, heal:0, block:3, roll:false, glyph:'◈', text:'Ноги врозь, щит у плеча — не пройти.' },
+    { cls:'warrior', title:'Широкий взмах',      type:'attack',  rarity:'common', cost:2, dmg:4, heal:0, block:0, roll:true,  glyph:'⚔', text:'Клинок идёт по дуге, цепляя всё на пути.' },
+    { cls:'warrior', title:'Удар рукоятью',      type:'attack',  rarity:'common', cost:1, dmg:3, heal:0, block:0, roll:true,  glyph:'⚔', text:'Коротко и в челюсть — без замаха.' },
+    { cls:'warrior', title:'Клинок в размахе',   type:'attack',  rarity:'rare',   cost:3, dmg:7, heal:0, block:0, roll:true,  glyph:'⚔', text:'Два шага вперёд и удар всем весом.' },
+    { cls:'warrior', title:'Перевязка',          type:'item',    rarity:'common', cost:1, dmg:0, heal:3, block:0, roll:false, glyph:'✚', text:'Тугая повязка на кровящую рану.' },
+
+    /* --- Маг --- */
+    { cls:'mage', title:'Огненный снаряд',  type:'spell',   rarity:'common', cost:1, dmg:3, heal:0, block:0, roll:true,  glyph:'✦', text:'Сгусток пламени срывается с ладони.' },
+    { cls:'mage', title:'Ледяные оковы',    type:'spell',   rarity:'common', cost:2, dmg:4, heal:0, block:0, roll:true,  glyph:'✦', text:'Иней сковывает движения врага.' },
+    { cls:'mage', title:'Молния',           type:'spell',   rarity:'rare',   cost:2, dmg:5, heal:0, block:0, roll:true,  glyph:'✦', text:'Разряд бьёт точно в цель.' },
+    { cls:'mage', title:'Магический щит',   type:'defense', rarity:'common', cost:1, dmg:0, heal:0, block:4, roll:false, glyph:'◈', text:'Мерцающая пелена гасит удар.' },
+    { cls:'mage', title:'Огненный шар',     type:'spell',   rarity:'epic',   cost:3, dmg:7, heal:0, block:0, roll:true,  glyph:'✦', text:'Шар вспыхивает в воздухе и рвётся вниз.' },
+    { cls:'mage', title:'Приток сил',       type:'item',    rarity:'common', cost:1, dmg:0, heal:3, block:0, roll:false, glyph:'✚', text:'Глоток из фляги возвращает ясность.' },
+    { cls:'mage', title:'Луч холода',       type:'spell',   rarity:'common', cost:1, dmg:2, heal:0, block:0, roll:true,  glyph:'✦', text:'Тонкий ледяной луч шипит по броне.' },
+    { cls:'mage', title:'Мерцающая пелена', type:'defense', rarity:'common', cost:1, dmg:0, heal:0, block:3, roll:false, glyph:'◈', text:'Воздух перед тобой идёт рябью.' },
+    { cls:'mage', title:'Вспышка пламени',  type:'spell',   rarity:'common', cost:2, dmg:4, heal:0, block:0, roll:true,  glyph:'✦', text:'Огонь вырывается коротким конусом.' },
+    { cls:'mage', title:'Разряд искр',      type:'spell',   rarity:'common', cost:1, dmg:3, heal:0, block:0, roll:true,  glyph:'✦', text:'Треск статики бьёт в грудь врага.' },
+    { cls:'mage', title:'Гроза',            type:'spell',   rarity:'epic',   cost:3, dmg:8, heal:0, block:0, roll:true,  glyph:'✦', text:'Небо над ареной темнеет за миг.' },
+    { cls:'mage', title:'Глоток эликсира',  type:'item',    rarity:'common', cost:2, dmg:0, heal:5, block:0, roll:false, glyph:'✚', text:'Эликсир обжигает горло и возвращает силы.' },
+
+    /* --- Плут --- */
+    { cls:'rogue', title:'Удар кинжалом',      type:'attack',  rarity:'common', cost:1, dmg:2, heal:0, block:0, roll:true,  glyph:'⚔', text:'Быстрый выпад из-под полы плаща.' },
+    { cls:'rogue', title:'Дымовая завеса',     type:'defense', rarity:'common', cost:1, dmg:0, heal:0, block:4, roll:false, glyph:'◈', text:'Клубок дыма скрывает от удара.' },
+    { cls:'rogue', title:'Отравленный клинок', type:'attack',  rarity:'common', cost:2, dmg:4, heal:0, block:0, roll:true,  glyph:'⚔', text:'На лезвии тёмная капля яда.' },
+    { cls:'rogue', title:'Кинжал в спину',     type:'attack',  rarity:'rare',   cost:2, dmg:5, heal:0, block:0, roll:true,  glyph:'⚔', text:'Удар из тени — там, где не ждут.' },
+    { cls:'rogue', title:'Серия ударов',       type:'attack',  rarity:'rare',   cost:3, dmg:7, heal:0, block:0, roll:true,  glyph:'⚔', text:'Клинки мелькают один за другим.' },
+    { cls:'rogue', title:'Плащ теней',         type:'defense', rarity:'common', cost:1, dmg:0, heal:0, block:3, roll:false, glyph:'◈', text:'Шаг в тень — и удар уходит в пустоту.' },
+    { cls:'rogue', title:'Порез на запястье',  type:'attack',  rarity:'common', cost:1, dmg:3, heal:0, block:0, roll:true,  glyph:'⚔', text:'Точный порез по открытой руке.' },
+    { cls:'rogue', title:'Уход в сторону',     type:'defense', rarity:'common', cost:1, dmg:0, heal:0, block:3, roll:false, glyph:'◈', text:'Полшага вбок — и клинок идёт мимо.' },
+    { cls:'rogue', title:'Двойной выпад',      type:'attack',  rarity:'common', cost:2, dmg:4, heal:0, block:0, roll:true,  glyph:'⚔', text:'Два клинка работают на счёт «раз».' },
+    { cls:'rogue', title:'Метательный нож',    type:'attack',  rarity:'common', cost:1, dmg:2, heal:0, block:0, roll:true,  glyph:'⚔', text:'Сталь уходит в цель раньше звука.' },
+    { cls:'rogue', title:'Удар из тьмы',       type:'attack',  rarity:'rare',   cost:3, dmg:8, heal:0, block:0, roll:true,  glyph:'⚔', text:'Ты появляешься там, где тебя не ждали.' },
+    { cls:'rogue', title:'Аптечная настойка',  type:'item',    rarity:'common', cost:2, dmg:0, heal:4, block:0, roll:false, glyph:'✚', text:'Горькая дрянь, но раны стягивает.' },
+
+    /* --- Жрец --- */
+    { cls:'cleric', title:'Свет небес',         type:'spell',   rarity:'common', cost:1, dmg:2, heal:0, block:0, roll:true,  glyph:'✦', text:'Луч холодного света обжигает нечистое.' },
+    { cls:'cleric', title:'Молитва исцеления',  type:'item',    rarity:'common', cost:1, dmg:0, heal:4, block:0, roll:false, glyph:'✚', text:'Слова молитвы затягивают раны.' },
+    { cls:'cleric', title:'Благословение',      type:'defense', rarity:'common', cost:1, dmg:0, heal:0, block:3, roll:false, glyph:'◈', text:'Небесный знак отводит удар.' },
+    { cls:'cleric', title:'Гнев богов',         type:'spell',   rarity:'rare',   cost:2, dmg:5, heal:0, block:0, roll:true,  glyph:'✦', text:'Земля дрожит под ногами врага.' },
+    { cls:'cleric', title:'Массовое исцеление', type:'item',    rarity:'epic',   cost:3, dmg:0, heal:6, block:0, roll:false, glyph:'✚', text:'Свет расходится кругом, латая раны.' },
+    { cls:'cleric', title:'Кара нечестивых',    type:'spell',   rarity:'rare',   cost:3, dmg:6, heal:0, block:0, roll:true,  glyph:'✦', text:'Гнев, обращённый в удар.' },
+    { cls:'cleric', title:'Святой знак',        type:'defense', rarity:'common', cost:1, dmg:0, heal:0, block:4, roll:false, glyph:'◈', text:'Знак на щите вспыхивает золотом.' },
+    { cls:'cleric', title:'Укор',               type:'spell',   rarity:'common', cost:1, dmg:3, heal:0, block:0, roll:true,  glyph:'✦', text:'Слово, от которого звенит в ушах.' },
+    { cls:'cleric', title:'Светлое пламя',      type:'spell',   rarity:'common', cost:2, dmg:4, heal:0, block:0, roll:true,  glyph:'✦', text:'Белое пламя стекает по руке вниз.' },
+    { cls:'cleric', title:'Заживление ран',     type:'item',    rarity:'common', cost:2, dmg:0, heal:5, block:0, roll:false, glyph:'✚', text:'Ладонь ложится на рану, та затягивается.' },
+    { cls:'cleric', title:'Щит веры',           type:'defense', rarity:'common', cost:1, dmg:0, heal:0, block:3, roll:false, glyph:'◈', text:'Вера держит удар лучше дерева.' },
+    { cls:'cleric', title:'Молот света',        type:'spell',   rarity:'rare',   cost:3, dmg:7, heal:0, block:0, roll:true,  glyph:'✦', text:'Сгусток света падает на врага, как молот.' }
+  ];
+}
+
+/* ---------- состояние сети ---------- */
+const ME_KEY = 'dnd_arena_me_v1';
+
+let ID = (() => {
+  try {
+    const x = JSON.parse(localStorage.getItem(ME_KEY));
+    if (x && typeof x === 'object') return { code: x.code || null, me: x.me || null, gm: !!x.gm };
+  } catch (e) {}
+  return { code: null, me: null, gm: false };
+})();
+
+const saveS = () => localStorage.setItem(ME_KEY, JSON.stringify(ID));
+const CID = Math.random().toString(36).slice(2, 10);
+
+let session = null;
+let es = null;
+let pendingRemote = false;
+
+const API = {
+  async get(code) {
+    try {
+      const r = await fetch('/api/session?code=' + encodeURIComponent(code));
+      const j = await r.json();
+      return j.session || null;
+    } catch (e) { return null; }
+  },
+  async put(code, s) {
+    try {
+      await fetch('/api/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, cid: CID, session: s })
+      });
+    } catch (e) { console.warn('Не удалось отправить состояние', e); }
+  },
+  async del(code) {
+    try {
+      await fetch('/api/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, cid: CID, del: true })
+      });
+    } catch (e) {}
+  }
+};
+
+function connect(code) {
+  if (es) { es.close(); es = null; }
+  es = new EventSource('/api/stream?code=' + encodeURIComponent(code) + '&cid=' + CID);
+  es.onmessage = e => {
+    let msg;
+    try { msg = JSON.parse(e.data); } catch (err) { return; }
+
+    if (msg.deleted) {
+      if (ID.code === code) {
+        if (es) es.close();
+        es = null;
+        session = null;
+        ID = { code: null, me: null, gm: false };
+        saveS();
+        toast('Сессия удалена Мастером');
+        render();
+      }
+      return;
+    }
+
+    if (msg.session) {
+      session = msg.session;
+      if (busy || isTyping()) pendingRemote = true;
+      else render();
+    }
+  };
+}
+
+function isTyping() {
+  const a = document.activeElement;
+  return !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT'));
+}
+
+document.addEventListener('focusout', () => {
+  if (pendingRemote && !busy) { pendingRemote = false; render(); }
+});
+
+/* ---------- доступ к сессии ---------- */
+const sess = () => session;
+const me = () => { const s = session; return s ? s.players.find(p => p.id === ID.me) : null; };
+const isGM = () => { const m = me(); return !!(m && m.isGM); };
+const amGM = () => !!ID.gm;
+
+const party = s => s.players.filter(p => !p.isGM);
+const aliveParty = s => s.players.filter(p => !p.isGM && p.hp > 0);
+const aliveMonsters = s => s.monsters.filter(x => x.hp > 0);
+const attackMod = p => 2 + Math.floor(((p.level || 1) - 1) / 2);
+
+function saveDB() {
+  if (session && ID.code) API.put(ID.code, session);
+}
+
+function pickMonster(s) {
+  const list = aliveMonsters(s);
+  return list.find(x => x.id === targetMonsterId) || list[0] || null;
+}
+function pickPlayer(s) {
+  const list = aliveParty(s);
+  return list.find(x => x.id === targetPlayerId) || list[0] || null;
+}
+function ownerName(s, card) {
+  if (!card.ownerId) return 'не закреплена';
+  const p = s.players.find(x => x.id === card.ownerId);
+  return p ? p.name : 'не закреплена';
+}
+function clsName(key) { return (CLASSES[key] || {}).name || 'Без класса'; }
+
+let tab = 'cards';
+let editingId = null;
+let busy = false;
+let targetMonsterId = null;
+let targetPlayerId = null;
+let monImg = '';
+let blindTimer = null;
+
+/* ---------- тост ---------- */
+let toastTimer = null;
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('is-on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('is-on'), 2800);
+}
+
+/* ---------- музыка ---------- */
+function parseYT(url) {
+  const m = String(url || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+function syncMusic() {
+  const s = sess();
+  const host = $('#musicHost');
+  if (!host) return;
+
+  if (!s) { host.innerHTML = ''; host.dataset.src = ''; return; }
+  s.music = s.music || { url: '', on: false };
+
+  if (!s.music.url || !s.music.on || s.music.muted) {
+    host.innerHTML = '';
+    host.dataset.src = '';
+    return;
+  }
+
+  const key = s.music.url;
+  if (host.dataset.src === key) return;
+  host.dataset.src = key;
+
+  const id = parseYT(s.music.url);
+  if (id) {
+    host.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&loop=1&playlist=${id}&controls=0&modestbranding=1&playsinline=1" allow="autoplay; encrypted-media" frameborder="0"></iframe>`;
+  } else {
+    host.innerHTML = `<audio src="${esc(s.music.url)}" autoplay loop></audio>`;
+    const a = host.querySelector('audio');
+    if (a) { a.volume = 0.55; a.play().catch(() => {}); }
+  }
+}
+function setMusic(url, on) {
+  const s = sess();
+  if (!s || !isGM()) return;
+  s.music = s.music || {};
+  s.music.url = (url || '').trim();
+  s.music.on = !!on;
+  s.music.muted = false;
+  saveDB();
+  syncMusic();
+  render();
+  toast(on ? 'Звук транслируется' : 'Звук остановлен');
+}
+function toggleMute() {
+  const s = sess();
+  if (!s || !s.music || !s.music.url) return;
+  s.music.muted = !s.music.muted;
+  saveDB();
+  syncMusic();
+  render();
+}
+
+/* ---------- анимация кубика ---------- */
+async function animateDice(roll, mod, dc, label) {
+  const layer = $('#diceLayer');
+  const die   = $('#die');
+  const num   = $('#dieNum');
+  const res   = $('#diceRes');
+  const sub   = $('#diceSub');
+
+  sub.textContent = label || '';
+  res.textContent = '';
+  res.className = 'dice-result';
+  die.className = 'die';
+
+  layer.classList.remove('is-hidden');
+  die.classList.add('is-rolling');
+  num.textContent = '?';
+
+  const iv = setInterval(() => { num.textContent = d(20); }, 55);
+  await sleep(880);
+  clearInterval(iv);
+
+  die.classList.remove('is-rolling');
+  die.classList.add('is-landed');
+  num.textContent = roll;
+
+  const total = roll + mod;
+  let txt = 'd20: ' + roll;
+  if (mod) txt += ' + ' + mod + ' = ' + total;
+  if (dc != null) txt += '  ·  КД ' + dc + ' — ' + (total >= dc ? 'попадание' : 'промах');
+
+  if (roll === 20) {
+    die.classList.add('is-crit');
+    res.classList.add('is-crit');
+    res.textContent = 'КРИТИЧЕСКИЙ УСПЕХ!  ' + txt;
+  } else if (roll === 1) {
+    die.classList.add('is-fail');
+    res.classList.add('is-fail');
+    res.textContent = 'ПРОВАЛ!  ' + txt;
+  } else {
+    res.textContent = txt;
+  }
+
+  await sleep(1300);
+  layer.classList.add('is-hidden');
+}
+
+/* ---------- визуальные эффекты попаданий ---------- */
+function shakeScreen(kind) {
+  document.body.classList.remove('shake', 'shake-big');
+  void document.body.offsetWidth;
+  document.body.classList.add(kind === 'big' ? 'shake-big' : 'shake');
+  setTimeout(() => document.body.classList.remove('shake', 'shake-big'), 560);
+}
+
+function spawnFx(targetEl, opts = {}) {
+  const layer = $('#fxLayer');
+  if (!layer || !targetEl) return;
+
+  const r = targetEl.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+
+  if (opts.hitClass) {
+    targetEl.classList.add(opts.hitClass);
+    setTimeout(() => targetEl.classList.remove(opts.hitClass), 520);
+  }
+
+  if (opts.text) {
+    const n = document.createElement('div');
+    n.className = 'fx-num ' + (opts.cls || '');
+    n.textContent = opts.text;
+    n.style.left = cx + 'px';
+    n.style.top = (r.top + r.height * 0.28) + 'px';
+    layer.appendChild(n);
+    setTimeout(() => n.remove(), 1100);
+  }
+
+  if (opts.slash) {
+    const mk = alt => {
+      const s = document.createElement('div');
+      s.className = 'fx-slash' + (opts.slash === 'hurt' ? ' hurt' : '') + (alt ? ' alt' : '');
+      s.style.left = cx + 'px';
+      s.style.top = cy + 'px';
+      layer.appendChild(s);
+      setTimeout(() => s.remove(), 560);
+    };
+    mk(false);
+    setTimeout(() => mk(true), 70);
+  }
+
+  const sparks = opts.sparks != null ? opts.sparks : 0;
+  for (let i = 0; i < sparks; i++) {
+    const p = document.createElement('div');
+    p.className = 'fx-spark ' + (opts.sparkCls || '');
+    const a = Math.random() * Math.PI * 2;
+    const dist = 45 + Math.random() * 100;
+    p.style.left = cx + 'px';
+    p.style.top = cy + 'px';
+    p.style.setProperty('--dx', (Math.cos(a) * dist).toFixed(1) + 'px');
+    p.style.setProperty('--dy', (Math.sin(a) * dist).toFixed(1) + 'px');
+    p.style.animationDelay = (Math.random() * 0.07).toFixed(2) + 's';
+    layer.appendChild(p);
+    setTimeout(() => p.remove(), 900);
+  }
+
+  if (opts.flash) {
+    const f = document.createElement('div');
+    f.className = 'fx-flash ' + opts.flash;
+    layer.appendChild(f);
+    setTimeout(() => f.remove(), 520);
+  }
+
+  if (opts.shake) shakeScreen(opts.shake);
+}
+
+/* ---------- создание и вход ---------- */
+function makePlayer(name, cls) {
+  return {
+    id: uid(), name, isGM: false,
+    cls: cls || 'warrior', level: 1,
+    ac: BASE_AC, hp: BASE_HP, maxHp: BASE_HP, block: 0,
+    weapon: '', items: '', hand: []
+  };
+}
+
+function starterCards() {
+  return starterTemplates().map(t => ({
+    ...t, id: uid(),
+    author: 'Колода Мастера', authorId: '',
+    ownerId: '', status: 'approved', note: '', createdAt: Date.now()
+  }));
+}
+
+function defaultLoot() {
+  return { pool: [...ALL_ITEM_IDS], count: 2 };
+}
+
+async function createSession(title, gmName) {
+  title = title || 'Безымянная сессия';
+  gmName = gmName || 'Мастер';
+
+  let code = null;
+  for (let i = 0; i < 25; i++) {
+    const c = randCode();
+    if (!(await API.get(c))) { code = c; break; }
+  }
+  if (!code) { toast('Не удалось подобрать код, попробуй ещё раз'); return; }
+
+  const gm = { id: uid(), name: gmName, isGM: true, hp: 0, maxHp: 0, ac: 0, block: 0, hand: [] };
+  const s = {
+    code, title, createdAt: Date.now(), gmId: gm.id,
+    players: [gm], cards: starterCards(), monsters: [], battle: null,
+    music: { url: '', on: false, muted: false },
+    loot: defaultLoot(), blind: false
+  };
+
+  await API.put(code, s);
+  session = s;
+  ID = { code, me: gm.id, gm: true };
+  saveS();
+  connect(code);
+  tab = 'deck';
+  toast('Таверна открыта. Код сессии: ' + code);
+  render();
+}
+
+async function joinSession(code, name, cls) {
+  if (!code) { toast('Введите код сессии'); return; }
+  const s = await API.get(code);
+  if (!s) { toast('Сессия с кодом «' + code + '» не найдена'); return; }
+
+  name = name || 'Герой';
+  let n = name, k = 2;
+  while (s.players.some(p => p.name === n)) n = name + ' ' + (k++);
+
+  const p = makePlayer(n, cls);
+  s.players.push(p);
+
+  await API.put(code, s);
+  session = s;
+  ID = { code, me: p.id, gm: false };
+  saveS();
+  connect(code);
+  tab = 'cards';
+  toast('Ты в отряде как ' + n);
+  render();
+}
+
+function sitAs(id) {
+  const s = sess();
+  if (!s || !amGM()) return;
+  const p = s.players.find(x => x.id === id);
+  if (!p) return;
+  ID.me = id;
+  saveS();
+  tab = p.isGM ? 'deck' : 'cards';
+  toast('Ты смотришь как ' + p.name);
+  render();
+}
+
+function leave() {
+  if (es) { es.close(); es = null; }
+  session = null;
+  ID = { code: null, me: null, gm: false };
+  saveS();
+  tab = 'cards';
+  editingId = null;
+  render();
+}
+
+async function delSession() {
+  const s = sess();
+  if (!s || !isGM()) { toast('Удалить сессию может только ГМ'); return; }
+  if (!confirm('Удалить сессию «' + s.title + '» у всех игроков?')) return;
+  const code = ID.code;
+  await API.del(code);
+  leave();
+}
+
+/* ---------- карты ---------- */
+function cardHTML(card, opts = {}) {
+  const t = TYPES[card.type] || TYPES.attack;
+  const r = RARITY[card.rarity] || RARITY.common;
+  return `<article class="card rarity-${card.rarity || 'common'} ${opts.className || ''}" ${opts.attrs || ''}>
+    <div class="card__cost" title="Стоимость в действиях">${card.cost}</div>
+    <div class="card__glyph" style="color:${t.col}">${esc(card.glyph || t.icon)}</div>
+    <h3 class="card__title">${esc(card.title)}</h3>
+    <div class="card__type">${clsName(card.cls)} · ${t.name} · ${r}</div>
+    <p class="card__text">${esc(card.text || '')}</p>
+    <div class="card__stats">
+      ${card.dmg ? `<span class="stat stat--dmg">⚔ ${card.dmg}</span>` : ''}
+      ${card.heal ? `<span class="stat stat--heal">✚ ${card.heal}</span>` : ''}
+      ${card.block ? `<span class="stat stat--block">◈ ${card.block}</span>` : ''}
+      ${card.roll ? `<span class="stat stat--roll">d20</span>` : ''}
+    </div>
+    ${card.note && card.status === 'rejected' ? `<div class="card__note">✎ ${esc(card.note)}</div>` : ''}
+    <div class="card__foot">${esc(card.author || '')}${card.status ? ' · ' + STATUS[card.status] : ''}${opts.owner ? ' · ' + esc(opts.owner) : ''}</div>
+    ${opts.actions ? `<div class="card__actions">${opts.actions}</div>` : ''}
+  </article>`;
+}
+
+function readForge() {
+  const type = $('#fType').value;
+  const m = me();
+  return {
+    title:  $('#fTitle').value.trim() || 'Безымянная карта',
+    cls:    $('#fCls').value,
+    type,
+    rarity: $('#fRarity').value,
+    cost:   Math.max(0, Math.min(3, +$('#fCost').value || 0)),
+    dmg:    Math.max(0, Math.min(12, +$('#fDmg').value || 0)),
+    heal:   Math.max(0, Math.min(8, +$('#fHeal').value || 0)),
+    block:  Math.max(0, Math.min(8, +$('#fBlock').value || 0)),
+    roll:   $('#fRoll').value === '1',
+    glyph:  $('#fGlyph').value.trim() || TYPES[type].icon,
+    text:   $('#fText').value.trim(),
+    author: m ? m.name : '',
+    status: '',
+    ownerId: ($('#fOwner') ? $('#fOwner').value : '')
+  };
+}
+
+function saveCard() {
+  const s = sess(), m = me();
+  if (!s || !m) return;
+  const titleEl = $('#fTitle');
+  if (!titleEl.value.trim()) { toast('Дай карте имя'); titleEl.focus(); return; }
+
+  const data = readForge();
+  const gm = !!m.isGM;
+
+  if (editingId) {
+    const c = s.cards.find(x => x.id === editingId);
+    if (c) {
+      Object.assign(c, data);
+      c.status = gm ? 'approved' : 'pending';
+      c.note = '';
+    }
+    editingId = null;
+    toast('Карта обновлена');
+  } else {
+    s.cards.push({
+      ...data, id: uid(), authorId: m.id,
+      status: gm ? 'approved' : 'pending',
+      note: '', createdAt: Date.now()
+    });
+    toast(gm ? 'Карта создана и одобрена' : 'Карта ушла на печать к ГМ');
+  }
+
+  saveDB();
+  tab = gm ? 'deck' : 'cards';
+  render();
+}
+
+function setStatus(id, status) {
+  const s = sess(), m = me();
+  if (!s || !m || !m.isGM) { toast('Печать ставит только ГМ'); return; }
+  const c = s.cards.find(x => x.id === id);
+  if (!c) return;
+  c.status = status;
+  if (status === 'approved') c.note = '';
+  saveDB();
+  render();
+}
+
+function rejectCard(id) {
+  const s = sess(), m = me();
+  if (!s || !m || !m.isGM) return;
+  const c = s.cards.find(x => x.id === id);
+  if (!c) return;
+  const note = prompt('Причина отказа (увидит автор):', 'Слишком сильная — подними стоимость.');
+  if (note === null) return;
+  c.status = 'rejected';
+  c.note = note.trim();
+  saveDB();
+  render();
+}
+
+/* ---------- параметры игроков (только ГМ) ---------- */
+function savePlayer(id) {
+  const s = sess();
+  if (!s || !isGM()) return;
+  const p = s.players.find(x => x.id === id);
+  if (!p || p.isGM) return;
+
+  const g = k => { const el = $('#pf_' + k + '_' + id); return el ? el.value : ''; };
+  const num = (k, def) => { const v = parseInt(g(k), 10); return isNaN(v) ? def : v; };
+
+  p.name   = (g('name') || '').trim() || p.name;
+  p.cls    = g('cls') || p.cls;
+  p.level  = Math.max(1, Math.min(20, num('level', 1)));
+  p.ac     = Math.max(1, Math.min(30, num('ac', BASE_AC)));
+  p.maxHp  = Math.max(1, Math.min(300, num('maxhp', BASE_HP)));
+  p.hp     = Math.max(0, Math.min(p.maxHp, num('hp', p.maxHp)));
+  p.weapon = (g('weapon') || '').trim();
+  p.items  = (g('items') || '').trim();
+
+  saveDB();
+  render();
+  toast('Параметры сохранены: ' + p.name);
+}
+
+function setCardOwner(cardId, ownerId) {
+  const s = sess();
+  if (!s || !isGM()) return;
+  const c = s.cards.find(x => x.id === cardId);
+  if (!c) return;
+  c.ownerId = ownerId || '';
+  saveDB();
+  render();
+}
+
+/* ---------- монстры ---------- */
+function readImageFile(file, cb) {
+  const fr = new FileReader();
+  fr.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 420;
+      const sc = Math.min(1, max / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(img.width * sc));
+      cv.height = Math.max(1, Math.round(img.height * sc));
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      cb(cv.toDataURL('image/jpeg', 0.78));
+    };
+    img.onerror = () => toast('Не удалось прочитать картинку');
+    img.src = fr.result;
+  };
+  fr.onerror = () => toast('Не удалось открыть файл');
+  fr.readAsDataURL(file);
+}
+
+function parseSkills(text, fallbackDmg) {
+  const out = [];
+  String(text || '').split('\n').forEach(line => {
+    const t = line.trim();
+    if (!t) return;
+    const parts = t.split('|');
+    const name = (parts[0] || '').trim();
+    const dmg = Math.max(0, Math.min(60, parseInt(parts[1], 10) || fallbackDmg || 0));
+    if (name) out.push({ name, dmg });
+  });
+  if (!out.length) out.push({ name: 'Атака', dmg: fallbackDmg || 0 });
+  return out;
+}
+
+function addMonsterFrom(prefix, img) {
+  const s = sess();
+  if (!s || !isGM()) { toast('Монстров выставляет только ГМ'); return; }
+  const g = k => { const el = document.getElementById(prefix + k); return el ? el.value : ''; };
+
+  const name = (g('Name') || '').trim() || 'Безымянный монстр';
+  const baseDmg = Math.max(0, Math.min(60, parseInt(g('Dmg'), 10) || 3));
+  const mon = {
+    id: uid(), name, img: img || '',
+    maxHp: Math.max(1, Math.min(400, parseInt(g('Hp'), 10) || 10)),
+    ac:    Math.max(1, Math.min(30,  parseInt(g('Ac'), 10) || 12)),
+    mod:   Math.max(0, Math.min(15,  parseInt(g('Mod'), 10) || 2)),
+    skills: parseSkills(g('Skills'), baseDmg),
+    attackIdx: 0,
+    text: (g('Text') || '').trim()
+  };
+  mon.hp = mon.maxHp;
+
+  s.monsters.push(mon);
+
+  if (s.battle && s.battle.active && !s.battle.over) {
+    s.battle.order.push({ kind: 'monster', id: mon.id });
+    s.battle.log.unshift('На арену выходит ' + mon.name + '!');
+    s.battle.log = s.battle.log.slice(0, 80);
+  }
+
+  saveDB();
+  render();
+  toast('Монстр выставлен: ' + mon.name);
+}
+
+function delMonster(id) {
+  const s = sess();
+  if (!s || !isGM()) return;
+  s.monsters = s.monsters.filter(x => x.id !== id);
+  if (s.battle) {
+    s.battle.order = s.battle.order.filter(e => !(e.kind === 'monster' && e.id === id));
+    if (s.battle.active && !s.battle.over && !currentEntry(s)) advanceTurn(s);
+    checkOver(s);
+  }
+  saveDB();
+  render();
+}
+
+/* ---------- награды ---------- */
+function itemHTML(item, actions) {
+  return `<div class="item item--${item.rarity || 'common'}">
+    <div class="item__name">${esc(item.name)}</div>
+    <div class="item__rar">${RARITY_ITEM[item.rarity] || ''}</div>
+    <p class="item__text">${esc(item.text || '')}</p>
+    ${actions || ''}
+  </div>`;
+}
+
+function rollChoices(s) {
+  const cfg = s.loot || { pool: [...ALL_ITEM_IDS], count: 2 };
+  const pool = (cfg.pool || []).map(id => ITEMS.find(i => i.id === id)).filter(Boolean);
+  const n = Math.max(1, Math.min(3, cfg.count || 2));
+  return shuffle(pool).slice(0, Math.min(n, pool.length))
+    .map(i => ({ id: i.id, name: i.name, rarity: i.rarity, text: i.text }));
+}
+
+function generateRewards(s) {
+  const b = s.battle;
+  if (!b) return;
+  b.rewards = {};
+  party(s).forEach(p => {
+    b.rewards[p.id] = { choices: rollChoices(s), picked: null };
+  });
+}
+
+function pickReward(playerId, itemId) {
+  const s = sess();
+  if (!s || !s.battle || !s.battle.rewards) return;
+  const m = me();
+  if (!(S_ME() === playerId || (m && m.isGM))) { toast('Награду выбирает сам игрок'); return; }
+  const rw = s.battle.rewards[playerId];
+  if (!rw || rw.picked) return;
+  const it = rw.choices.find(c => c.id === itemId);
+  if (!it) return;
+  rw.picked = it;
+  const p = s.players.find(x => x.id === playerId);
+  if (p) p.items = (p.items ? p.items + ', ' : '') + it.name;
+  saveDB();
+  render();
+  toast('Получено: ' + it.name);
+}
+function S_ME() { return ID.me; }
+
+function rerollReward(playerId) {
+  const s = sess();
+  if (!s || !isGM() || !s.battle || !s.battle.rewards) return;
+  const rw = s.battle.rewards[playerId];
+  if (!rw) return;
+  rw.choices = rollChoices(s);
+  rw.picked = null;
+  saveDB();
+  render();
+  toast('Набор перегенерирован');
+}
+
+function addRewardChoice(playerId, itemId) {
+  const s = sess();
+  if (!s || !isGM() || !s.battle || !s.battle.rewards) return;
+  const rw = s.battle.rewards[playerId];
+  if (!rw) return;
+  const it = ITEMS.find(i => i.id === itemId);
+  if (!it) return;
+  if (rw.choices.some(c => c.id === itemId)) { toast('Уже есть в наборе'); render(); return; }
+  rw.choices.push({ id: it.id, name: it.name, rarity: it.rarity, text: it.text });
+  saveDB();
+  render();
+  toast('Добавлено: ' + it.name);
+}
+
+/* ---------- колода и рука ---------- */
+function returnToBottom(deck, id) {
+  const maxPos = Math.max(0, Math.floor(deck.length / 2));
+  const pos = Math.floor(Math.random() * (maxPos + 1));
+  deck.splice(pos, 0, id);
+}
+
+function drawCards(s, p, n) {
+  const b = s.battle;
+  const pile = b.piles && b.piles[p.id];
+  if (!pile) return;
+  for (let i = 0; i < n; i++) {
+    if (!pile.deck.length) return;
+    const id = pile.deck.pop();
+    if (id) p.hand.push(id);
+  }
+}
+
+function dealHand(s, p) {
+  const b = s.battle;
+  const pile = b.piles && b.piles[p.id];
+  if (!pile) return;
+  (p.hand || []).forEach(id => returnToBottom(pile.deck, id));
+  p.hand = [];
+  drawCards(s, p, HAND);
+}
+
+/* ---------- бой ---------- */
+function currentEntry(s) {
+  const b = s.battle;
+  if (!b || !b.active) return null;
+  const e = b.order[b.turnIdx];
+  if (!e) return null;
+  if (e.kind === 'player') {
+    const p = s.players.find(x => x.id === e.id);
+    return p && p.hp > 0 ? { kind: 'player', entity: p } : null;
+  }
+  const m = s.monsters.find(x => x.id === e.id);
+  return m && m.hp > 0 ? { kind: 'monster', entity: m } : null;
+}
+
+function startBattle() {
+  const s = sess();
+  if (!s || !isGM()) { toast('Бой начинает Мастер'); return; }
+
+  const p = party(s);
+  if (!p.length) { toast('За столом нет игроков'); return; }
+  if (!s.monsters.length) { toast('Мастер ещё не выставил монстров'); return; }
+
+  const approved = s.cards.filter(c => c.status === 'approved');
+  if (!approved.length) { toast('Нужна хотя бы одна карта в колоде'); return; }
+
+  p.forEach(x => {
+    x.maxHp = x.maxHp || BASE_HP;
+    x.hp = x.maxHp;
+    x.block = 0;
+    x.hand = [];
+  });
+  s.monsters.forEach(x => { x.hp = x.maxHp; });
+
+  const piles = {};
+  p.forEach(x => {
+    const own = approved.filter(c => c.ownerId === x.id).map(c => c.id);
+    piles[x.id] = { deck: shuffle(own) };
+  });
+
+  s.battle = {
+    active: true, over: false, victory: false, winner: '',
+    order: [...p.map(x => ({ kind: 'player', id: x.id })),
+            ...s.monsters.map(x => ({ kind: 'monster', id: x.id }))],
+    turnIdx: 0, round: 1, ap: BASE_AP,
+    piles, rewards: null,
+    log: ['Бой начался! Отряд из ' + p.length + ' против ' + s.monsters.length + ' монстров.']
+  };
+
+  p.forEach(x => {
+    const pile = piles[x.id];
+    if (!pile.deck.length && !(x.hand || []).length) {
+      s.battle.log.unshift(x.name + ': колода пуста — Мастер ещё не закрепил карты.');
+    }
+  });
+
+  const first = currentEntry(s);
+  if (first && first.kind === 'player') {
+    dealHand(s, first.entity);
+    s.battle.log.unshift('Ход ' + first.entity.name + '. Взято ' + first.entity.hand.length + ' карт.');
+  }
+
+  targetMonsterId = s.monsters[0] ? s.monsters[0].id : null;
+  targetPlayerId = p[0] ? p[0].id : null;
+
+  saveDB();
+  tab = 'battle';
+  render();
+}
+
+function advanceTurn(s) {
+  const b = s.battle;
+  const n = b.order.length;
+
+  for (let k = 1; k <= n; k++) {
+    const i = (b.turnIdx + k) % n;
+    const e = b.order[i];
+    const alive = e.kind === 'player'
+      ? (s.players.find(x => x.id === e.id) || {}).hp > 0
+      : (s.monsters.find(x => x.id === e.id) || {}).hp > 0;
+    if (alive) {
+      if (i <= b.turnIdx) b.round++;
+      b.turnIdx = i;
+      break;
+    }
+  }
+
+  b.ap = BASE_AP;
+  const cur = currentEntry(s);
+  if (cur && cur.kind === 'player') {
+    cur.entity.block = 0;
+    dealHand(s, cur.entity);
+    b.log.unshift('Ход ' + cur.entity.name + '. Взято ' + cur.entity.hand.length + ' карт.');
+  } else if (cur) {
+    b.log.unshift('Ход монстра: ' + cur.entity.name + '.');
+  }
+  b.log = b.log.slice(0, 80);
+}
+
+function checkOver(s) {
+  const b = s.battle;
+  if (!b || b.over) return;
+  const mon = aliveMonsters(s).length;
+  const pl  = aliveParty(s).length;
+
+  if (mon === 0) {
+    b.over = true;
+    b.victory = true;
+    b.winner = 'Победа';
+    b.log.unshift('Все монстры повержены. Отряд победил!');
+    if (!b.rewards) generateRewards(s);
+  } else if (pl === 0) {
+    b.over = true;
+    b.victory = false;
+    b.winner = 'Поражение';
+    b.log.unshift('Отряд пал. Монстры победили.');
+  }
+}
+
+function applyDamageToPlayer(target, amount) {
+  let a = amount;
+  if (target.block > 0) {
+    const abs = Math.min(target.block, a);
+    target.block -= abs;
+    a -= abs;
+  }
+  target.hp = Math.max(0, target.hp - a);
+  return a;
+}
+
+async function playCard(cardId) {
+  if (busy) return;
+  const s = sess(), b = s && s.battle;
+  if (!s || !b || !b.active || b.over) return;
+
+  const cur = currentEntry(s);
+  if (!cur || cur.kind !== 'player') { toast('Сейчас не ход отряда'); return; }
+
+  const m = me();
+  if (!(ID.me === cur.entity.id || (m && m.isGM))) {
+    toast('Сейчас ход ' + cur.entity.name);
+    return;
+  }
+
+  const card = s.cards.find(c => c.id === cardId);
+  if (!card || !cur.entity.hand.includes(cardId)) return;
+  if (b.ap < card.cost) { toast('Не хватает действий: нужно ' + card.cost + ', осталось ' + b.ap); return; }
+
+  b.ap -= card.cost;
+  cur.entity.hand = cur.entity.hand.filter(x => x !== cardId);
+  if (b.piles[cur.entity.id]) returnToBottom(b.piles[cur.entity.id].deck, cardId);
+
+  let msg = cur.entity.name + ' разыгрывает «' + card.title + '»';
+  busy = true;
+  saveDB();
+  render();
+
+  const tgt = pickMonster(s);
+  let fxTarget = null, fxOpts = null;
+
+  if (card.roll) {
+    const roll = d(20), mod = attackMod(cur.entity), total = roll + mod;
+
+    if (tgt) {
+      const crit = roll === 20;
+      const hit = total >= tgt.ac;
+      await animateDice(roll, mod, tgt.ac, 'Атака «' + card.title + '» → ' + tgt.name);
+      if (hit) {
+        const dmg = card.dmg * (crit ? 2 : 1);
+        tgt.hp = Math.max(0, tgt.hp - dmg);
+        msg += `. d20: ${roll}${crit ? ' — КРИТ!' : ''} (${total} против КД ${tgt.ac}) — попадание, ${dmg} урона по ${tgt.name}.`;
+        if (tgt.hp <= 0) msg += ' ' + tgt.name + ' повержен!';
+        fxTarget = 'fx-mon-' + tgt.id;
+        fxOpts = {
+          text: '−' + dmg, cls: crit ? 'crit' : 'hurt',
+          slash: 'hit', sparks: crit ? 18 : 11,
+          hitClass: 'is-hit',
+          shake: crit ? 'big' : 'sm',
+          flash: crit ? 'crit' : null
+        };
+      } else {
+        msg += `. d20: ${roll} (${total} против КД ${tgt.ac}) — промах.`;
+        fxTarget = 'fx-mon-' + tgt.id;
+        fxOpts = { text: 'мимо', cls: 'miss', sparks: 0 };
+      }
+    } else {
+      await animateDice(roll, mod, null, 'Атака «' + card.title + '»');
+      msg += '. Целей нет — удар рассекает воздух.';
+    }
+  } else {
+    if (card.dmg) {
+      if (tgt) {
+        tgt.hp = Math.max(0, tgt.hp - card.dmg);
+        msg += '. ' + card.dmg + ' урона по ' + tgt.name + '.';
+        if (tgt.hp <= 0) msg += ' ' + tgt.name + ' повержен!';
+        fxTarget = 'fx-mon-' + tgt.id;
+        fxOpts = { text: '−' + card.dmg, cls: 'hurt', slash: 'hit', sparks: 10, hitClass: 'is-hit', shake: 'sm' };
+      } else {
+        msg += '. Бить некого.';
+      }
+    }
+    if (card.heal) {
+      cur.entity.hp = Math.min(cur.entity.maxHp, cur.entity.hp + card.heal);
+      msg += '. Восстановлено ' + card.heal + ' хитов.';
+      fxTarget = 'fx-pl-' + cur.entity.id;
+      fxOpts = { text: '+' + card.heal, cls: 'heal', sparks: 9, sparkCls: 'heal' };
+    }
+    if (card.block) {
+      cur.entity.block += card.block;
+      msg += '. Защита +' + card.block + '.';
+      fxTarget = 'fx-pl-' + cur.entity.id;
+      fxOpts = { text: '+' + card.block + ' защ.', cls: 'block', sparks: 8, sparkCls: 'block' };
+    }
+  }
+
+  b.log.unshift(msg);
+  b.log = b.log.slice(0, 80);
+  checkOver(s);
+
+  saveDB();
+  busy = false;
+  render();
+
+  if (fxTarget && fxOpts) {
+    spawnFx(document.getElementById(fxTarget), fxOpts);
+  }
+}
+
+async function monsterAttack(monsterId) {
+  if (busy) return;
+  const s = sess(), b = s && s.battle;
+  if (!s || !b || !b.active || b.over) return;
+  if (!isGM()) { toast('Монстрами управляет Мастер'); return; }
+
+  const cur = currentEntry(s);
+  if (!cur || cur.kind !== 'monster' || cur.entity.id !== monsterId) return;
+
+  const mon = cur.entity;
+  const tgt = pickPlayer(s);
+  if (!tgt) { toast('В отряде не осталось живых'); return; }
+
+  const sk = (mon.skills && mon.skills[mon.attackIdx || 0]) || (mon.skills && mon.skills[0]) || { name: 'Атака', dmg: 0 };
+  const mod = mon.mod != null ? mon.mod : 2;
+
+  busy = true;
+  const roll = d(20), total = roll + mod;
+
+  await animateDice(roll, mod, tgt.ac, mon.name + ': ' + sk.name + ' → ' + tgt.name);
+
+  let msg = mon.name + ' использует «' + sk.name + '» против ' + tgt.name;
+  let fxOpts = null;
+
+  if (total >= tgt.ac) {
+    const crit = roll === 20;
+    const dmg = sk.dmg * (crit ? 2 : 1);
+    const dealt = applyDamageToPlayer(tgt, dmg);
+    msg += `. d20: ${roll}${crit ? ' — КРИТ!' : ''} (${total} против КД ${tgt.ac}) — попадание, ${dealt} урона.`;
+    if (tgt.hp <= 0) msg += ' ' + tgt.name + ' падает бездыханным.';
+
+    fxOpts = {
+      text: '−' + dealt, cls: 'hurt',
+      slash: 'hurt', sparks: crit ? 20 : 13, sparkCls: 'blood',
+      hitClass: 'is-hurt',
+      shake: 'big',
+      flash: 'hurt'
+    };
+  } else {
+    msg += `. d20: ${roll} (${total} против КД ${tgt.ac}) — промах.`;
+    fxOpts = { text: 'мимо', cls: 'miss', sparks: 0 };
+  }
+
+  b.log.unshift(msg);
+  b.log = b.log.slice(0, 80);
+  checkOver(s);
+
+  saveDB();
+  busy = false;
+  render();
+
+  spawnFx(document.getElementById('fx-pl-' + tgt.id), fxOpts);
+}
+
+function endTurn() {
+  if (busy) return;
+  const s = sess(), b = s && s.battle;
+  if (!s || !b || !b.active || b.over) return;
+
+  const cur = currentEntry(s);
+  if (!cur) return;
+
+  const gm = isGM();
+  if (cur.kind === 'player' && !(ID.me === cur.entity.id || gm)) {
+    toast('Сейчас ход ' + cur.entity.name);
+    return;
+  }
+  if (cur.kind === 'monster' && !gm) {
+    toast('Ход монстра — ждём Мастера');
+    return;
+  }
+
+  if (cur.kind === 'player') {
+    const pile = b.piles && b.piles[cur.entity.id];
+    if (pile) (cur.entity.hand || []).forEach(x => returnToBottom(pile.deck, x));
+    cur.entity.hand = [];
+  }
+
+  advanceTurn(s);
+  saveDB();
+  render();
+}
+
+async function rollD20() {
+  if (busy) return;
+  busy = true;
+  const r = d(20);
+  await animateDice(r, 0, null, 'Свободный бросок d20');
+
+  const s = sess();
+  if (s && s.battle && s.battle.active && !s.battle.over) {
+    const tag = r === 20 ? ' — КРИТ!' : (r === 1 ? ' — провал.' : '');
+    s.battle.log.unshift('🎲 Свободный бросок d20: ' + r + tag);
+    s.battle.log = s.battle.log.slice(0, 80);
+    saveDB();
+  }
+  busy = false;
+  render();
+}
+
+/* ---------- затемнение и следующий бой ---------- */
+function toBlind() {
+  const s = sess();
+  if (!s || !isGM()) return;
+  s.blind = true;
+  saveDB();
+  render();
+}
+
+function unBlind() {
+  const s = sess();
+  if (!s || !isGM()) return;
+  s.blind = false;
+  saveDB();
+  render();
+}
+
+function startNextBattle() {
+  const s = sess();
+  if (!s || !isGM()) return;
+  if (!s.monsters.length) { toast('Сначала выставь хотя бы одного монстра'); return; }
+
+  party(s).forEach(p => { p.hp = p.maxHp; p.block = 0; p.hand = []; });
+  s.monsters.forEach(m => { m.hp = m.maxHp; });
+  s.battle = null;
+  s.blind = false;
+  saveDB();
+
+  startBattle();
+  render();
+}
+
+/* ---------- рендер ---------- */
+function render() {
+  const s = sess();
+  if (!s) {
+    $('#top').className = 'topbar is-hidden';
+    $('#top').innerHTML = '';
+    renderHome($('#app'));
+    syncMusic();
+    renderBlind(null);
+    return;
+  }
+  s.music = s.music || { url: '', on: false, muted: false };
+  s.loot = s.loot || defaultLoot();
+  renderTop(s);
+  renderView(s);
+  syncMusic();
+  renderBlind(s);
+}
+
+function renderBlind(s) {
+  const el = $('#blind');
+  if (!el) return;
+  const on = !!(s && s.blind);
+
+  if (on) {
+    const wasOn = el.classList.contains('is-on');
+    el.classList.remove('is-hidden');
+    el.innerHTML = blindHTML(s);
+    if (!wasOn) { void el.offsetWidth; el.classList.add('is-on'); }
+  } else if (el.classList.contains('is-on')) {
+    el.classList.remove('is-on');
+    clearTimeout(blindTimer);
+    blindTimer = setTimeout(() => {
+      const cur = sess();
+      if (cur && cur.blind) return;
+      el.classList.add('is-hidden');
+      el.innerHTML = '';
+    }, 1600);
+  }
+}
+
+function blindHTML(s) {
+  const m = me();
+  const gm = !!(m && m.isGM);
+  if (!gm) {
+    return `<div class="blind__wait">Мастер готовит следующий бой…</div>`;
+  }
+
+  const monsters = s.monsters.map(x => `
+    <li>
+      <span class="who__name">${esc(x.name)}</span>
+      <span class="tag">${x.maxHp} хп · КД ${x.ac}</span>
+      <button class="btn btn--sm btn--danger" data-act="delmon" data-id="${x.id}">Убрать</button>
+    </li>`).join('');
+
+  return `<div class="blind__panel">
+    <div class="panel">
+      <h2>Подготовка следующего боя</h2>
+      <p class="hint">Экран отряда затемнён — игроки ждут. Выстави монстров и запусти бой: свет вернётся сам.</p>
+
+      <h3 class="sect" style="margin-bottom:10px">Монстры — ${s.monsters.length}</h3>
+      <ul class="list">${monsters || '<li><span class="hint" style="margin:0">Пока никого.</span></li>'}</ul>
+
+      <hr class="rule">
+
+      <div class="form__grid">
+        <div class="field field--wide"><label>Имя монстра</label><input id="bName" maxlength="30" placeholder="Огр-людоед"></div>
+        <div class="field field--wide"><label>Ссылка на фото</label><input id="bUrl" placeholder="https://..."></div>
+        <div class="field"><label>Хиты</label><input id="bHp" type="number" min="1" max="400" value="22"></div>
+        <div class="field"><label>КД</label><input id="bAc" type="number" min="1" max="30" value="14"></div>
+        <div class="field"><label>Бонус атаки</label><input id="bMod" type="number" min="0" max="15" value="3"></div>
+        <div class="field"><label>Базовый урон</label><input id="bDmg" type="number" min="0" max="60" value="5"></div>
+        <div class="field field--wide"><label>Навыки (Название | урон)</label>
+          <textarea id="bSkills" rows="2">Удар дубиной | 5
+Рёв | 3</textarea>
+        </div>
+        <div class="field field--wide"><label>Описание</label><input id="bText" maxlength="140" placeholder="Пахнет сырым мясом"></div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+        <button class="btn" data-act="baddmon">Выставить монстра</button>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn--gold" data-act="bstart">Запустить бой</button>
+        <button class="btn" data-act="bunblind">Отменить затемнение</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderTop(s) {
+  const m = me();
+  const gm = !!(m && m.isGM);
+
+  const tabs = gm
+    ? [['deck', 'Колода'], ['forge', 'Кузница'], ['council', 'Печать'],
+       ['bestiary', 'Бестиарий'], ['party', 'Отряд'], ['loot', 'Награда'],
+       ['battle', 'Бой'], ['session', 'Сессия']]
+    : [['cards', 'Мои карты'], ['forge', 'Кузница'], ['battle', 'Бой'], ['session', 'Сессия']];
+
+  const pending = s.cards.filter(c => c.status === 'pending').length;
+  const hasMusic = !!(s.music && s.music.url);
+
+  $('#top').className = 'topbar';
+  $('#top').innerHTML = `
+    <div class="brand">Таверна Мастера<small>${gm ? 'панель Мастера' : 'отряд против монстров'}</small></div>
+    <nav class="tabs">
+      ${tabs.map(([k, l]) => `<button class="tab ${tab === k ? 'is-active' : ''}" data-act="tab" data-tab="${k}">${l}${k === 'council' && pending ? ' · ' + pending : ''}</button>`).join('')}
+    </nav>
+    <div class="who">
+      <span class="codechip">${s.code}</span>
+      <span class="who__name">${esc(m ? m.name : '—')}${gm ? '<span class="badge">ГМ</span>' : ''}</span>
+      ${hasMusic ? `<button class="btn btn--sm" data-act="mute">${s.music.muted ? '♪ выкл' : '♪ вкл'}</button>` : ''}
+      <button class="btn btn--sm" data-act="roll">d20</button>
+    </div>`;
+}
+
+function renderView(s) {
+  const m = me();
+  const gm = !!(m && m.isGM);
+  const allowed = gm
+    ? ['deck', 'forge', 'council', 'bestiary', 'party', 'loot', 'battle', 'session']
+    : ['cards', 'forge', 'battle', 'session'];
+  if (!allowed.includes(tab)) tab = allowed[0];
+
+  const app = $('#app');
+  if (tab === 'deck')          app.innerHTML = viewDeck(s);
+  else if (tab === 'cards')    app.innerHTML = viewCards(s);
+  else if (tab === 'forge')    { app.innerHTML = viewForge(s); bindForge(); }
+  else if (tab === 'council')  app.innerHTML = viewCouncil(s);
+  else if (tab === 'bestiary') { app.innerHTML = viewBestiary(s); bindBestiary(); }
+  else if (tab === 'party')    app.innerHTML = viewParty(s);
+  else if (tab === 'loot')     app.innerHTML = viewLoot(s);
+  else if (tab === 'battle')   app.innerHTML = viewBattle(s);
+  else                         app.innerHTML = viewSession(s);
+}
+
+function renderHome(app) {
+  const clsOpts = CLASS_KEYS.map(k => `<option value="${k}">${CLASSES[k].name}</option>`).join('');
+
+  app.innerHTML = `
+    <section class="hero">
+      <h1>Таверна Мастера</h1>
+      <p>Отряд против монстров. Четыре класса по двенадцать карт. Колода двенадцать, рука три — и каждая карта возвращается в колоду.</p>
+    </section>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>Создать приватную сессию</h2>
+        <div class="field"><label>Название</label><input id="sTitle" placeholder="Осада Драконьего пика"></div>
+        <div class="field"><label>Твоё имя (Мастер)</label><input id="sName" placeholder="Мастер"></div>
+        <button class="btn btn--gold" data-act="create">Открыть таверну</button>
+        <p class="hint" style="margin-top:14px">Ты получишь код из четырёх букв — передай его игрокам. Они открывают эту же ссылку на своих устройствах и вводят код.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Войти в отряд по коду</h2>
+        <div class="field"><label>Код сессии</label>
+          <input id="jCode" maxlength="4" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.35em;font-family:Cinzel">
+        </div>
+        <div class="field"><label>Имя героя</label><input id="jName" placeholder="Торин"></div>
+        <div class="field"><label>Класс</label><select id="jCls">${clsOpts}</select></div>
+        <button class="btn" data-act="join">Войти в игру</button>
+      </div>
+    </div>
+
+    <div class="center"><button class="btn btn--ghost" data-act="seed">Демо-бой</button></div>`;
+}
+
+/* ---------- игрок: свои карты ---------- */
+function viewCards(s) {
+  const m = me();
+  const mine = s.cards.filter(c => c.ownerId === m.id);
+
+  const cards = mine.map(c => {
+    let actions = '';
+    if (c.status === 'rejected' || c.status === 'pending') {
+      actions = `<button class="btn btn--sm" data-act="edit" data-id="${c.id}">Доработать</button>`;
+    }
+    return cardHTML(c, { actions });
+  }).join('');
+
+  return `<section class="view">
+    <div class="view__head">
+      <h2 class="sect">Мои карты</h2>
+      <span class="hint" style="margin:0">${esc(clsName(m.cls))} · ${mine.length} шт. · колода: ${mine.filter(c => c.status === 'approved').length}</span>
+    </div>
+    <div class="card-grid">
+      ${cards || '<p class="empty">Пока пусто. Мастер ещё не закрепил за тобой карты.</p>'}
+    </div>
+  </section>`;
+}
+
+/* ---------- ГМ: все карты сессии ---------- */
+function viewDeck(s) {
+  const cards = s.cards;
+  const players = party(s);
+
+  return `<section class="view">
+    <div class="panel">
+      <h2>Все карты сессии — ${cards.length}</h2>
+      <p class="hint">Карта закрепляется за одним игроком. Колода бойца — двенадцать карт: в начале его хода случайно выдаётся три, разыгранная карта уходит в конец колоды.</p>
+      <div class="card-grid">
+        ${cards.map(c => cardHTML(c, {
+          owner: ownerName(s, c),
+          actions: `<select class="mini" data-chg="owner" data-id="${c.id}">
+              <option value="">— не закреплена —</option>
+              ${players.map(p => `<option value="${p.id}" ${c.ownerId === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+            </select>`
+        })).join('') || '<p class="empty">Карт пока нет. Загляни в кузницу.</p>'}
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ---------- кузница ---------- */
+function viewForge(s) {
+  const m = me();
+  const gm = !!m.isGM;
+  const c = (editingId && s.cards.find(x => x.id === editingId)) || {
+    title: '', cls: (m.cls || 'warrior'), type: 'attack', rarity: 'common', cost: 1,
+    dmg: 0, heal: 0, block: 0, roll: true, text: '', glyph: '⚔', ownerId: ''
+  };
+
+  const typeOpts = Object.entries(TYPES)
+    .map(([k, v]) => `<option value="${k}" ${c.type === k ? 'selected' : ''}>${v.icon} ${v.name}</option>`).join('');
+  const rarOpts = Object.entries(RARITY)
+    .map(([k, v]) => `<option value="${k}" ${c.rarity === k ? 'selected' : ''}>${v}</option>`).join('');
+  const clsOpts = CLASS_KEYS
+    .map(k => `<option value="${k}" ${c.cls === k ? 'selected' : ''}>${CLASSES[k].name}</option>`).join('');
+
+  const players = party(s);
+  const ownerField = gm ? `
+    <div class="field">
+      <label>Закрепить за игроком</label>
+      <select id="fOwner">
+        <option value="">— не закреплена —</option>
+        ${players.map(p => `<option value="${p.id}" ${c.ownerId === p.id ? 'selected' : ''}>${esc(p.name)} · ${clsName(p.cls)}</option>`).join('')}
+      </select>
+    </div>` : '';
+
+  return `<section class="view">
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;align-items:start">
+      <div class="panel">
+        <h2>${editingId ? 'Правка карты' : 'Кузница карт'}</h2>
+        <p class="hint">${gm
+          ? 'Карты Мастера входят в колоду сразу. Выбери игрока — карта достанется ему.'
+          : 'Опиши карту. ГМ увидит её в «Печати» и поставит печать.'}</p>
+        <form id="forgeForm">
+          <div class="form__grid">
+            <div class="field field--wide">
+              <label>Название</label>
+              <input id="fTitle" maxlength="28" value="${esc(c.title)}" placeholder="Точный удар">
+            </div>
+            <div class="field"><label>Класс</label><select id="fCls">${clsOpts}</select></div>
+            <div class="field"><label>Тип</label><select id="fType">${typeOpts}</select></div>
+            <div class="field"><label>Редкость</label><select id="fRarity">${rarOpts}</select></div>
+            <div class="field"><label>Стоимость</label><input id="fCost" type="number" min="0" max="3" value="${c.cost}"></div>
+            <div class="field"><label>Урон</label><input id="fDmg" type="number" min="0" max="12" value="${c.dmg}"></div>
+            <div class="field"><label>Лечение</label><input id="fHeal" type="number" min="0" max="8" value="${c.heal}"></div>
+            <div class="field"><label>Защита</label><input id="fBlock" type="number" min="0" max="8" value="${c.block}"></div>
+            <div class="field"><label>Символ</label><input id="fGlyph" maxlength="2" value="${esc(c.glyph || '⚔')}"></div>
+            <div class="field">
+              <label>Бросок атаки</label>
+              <select id="fRoll">
+                <option value="1" ${c.roll ? 'selected' : ''}>Да — d20 против КД</option>
+                <option value="0" ${!c.roll ? 'selected' : ''}>Нет — эффект сразу</option>
+              </select>
+            </div>
+            ${ownerField}
+            <div class="field field--wide">
+              <label>Текст эффекта</label>
+              <textarea id="fText" maxlength="160" rows="3">${esc(c.text)}</textarea>
+            </div>
+          </div>
+          <div class="form__actions">
+            <button class="btn btn--gold" data-act="savecard" type="button">${editingId ? 'Обновить карту' : 'Отправить на печать'}</button>
+            ${editingId ? '<button class="btn" data-act="canceledit" type="button">Отмена</button>' : ''}
+          </div>
+        </form>
+      </div>
+
+      <div>
+        <h3 class="sect" style="margin-bottom:12px">Предпросмотр</h3>
+        <div id="preview"></div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function bindForge() {
+  const f = $('#forgeForm');
+  if (!f) return;
+  const upd = () => { $('#preview').innerHTML = cardHTML(readForge(), { className: 'card--preview' }); };
+  f.addEventListener('input', upd);
+  f.addEventListener('change', upd);
+  upd();
+}
+
+/* ---------- печать (только ГМ) ---------- */
+function viewCouncil(s) {
+  const pending = s.cards.filter(c => c.status === 'pending');
+  const decided = s.cards.filter(c => c.status !== 'pending');
+
+  return `<section class="view">
+    <div class="panel">
+      <h2>На печати — ${pending.length}</h2>
+      <p class="hint">Одобренные карты попадут в колоду владельца. Отклонённые вернутся автору с пометкой.</p>
+      <div class="card-grid">
+        ${pending.map(c => cardHTML(c, {
+          owner: ownerName(s, c),
+          actions: `<button class="btn btn--sm btn--gold" data-act="approve" data-id="${c.id}">Одобрить</button>
+                    <button class="btn btn--sm btn--danger" data-act="reject" data-id="${c.id}">Отклонить</button>`
+        })).join('') || '<p class="empty">Никто ничего не принёс. Тишина в таверне.</p>'}
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Разобранные карты — ${decided.length}</h2>
+      <div class="card-grid">
+        ${decided.map(c => cardHTML(c, {
+          owner: ownerName(s, c),
+          actions: `<button class="btn btn--sm" data-act="reopen" data-id="${c.id}">Вернуть на печать</button>`
+        })).join('') || '<p class="empty">Пока ничего не разобрано.</p>'}
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ---------- бестиарий (только ГМ) ---------- */
+function viewBestiary(s) {
+  const list = s.monsters.map(x => `
+    <article class="monster">
+      <div class="monster__img">${x.img ? `<img src="${esc(x.img)}" alt="${esc(x.name)}">` : '<span>☠</span>'}</div>
+      <h3 class="monster__name">${esc(x.name)}</h3>
+      <div class="monster__meta">${x.maxHp} хитов · КД ${x.ac} · бонус +${x.mod != null ? x.mod : 2}</div>
+      <div class="monster__skills">${(x.skills || []).map(k => esc(k.name) + ' · ' + k.dmg).join(' / ')}</div>
+      ${x.text ? `<p class="monster__text">${esc(x.text)}</p>` : ''}
+      <button class="btn btn--sm btn--danger" data-act="delmon" data-id="${x.id}">Убрать</button>
+    </article>`).join('');
+
+  return `<section class="view">
+    <div class="panel">
+      <h2>Бестиарий — выставить монстра</h2>
+      <p class="hint">Монстр встанет в очередь боя. Если бой уже идёт, он выйдет на арену в этом же раунде.</p>
+      <div class="form__grid">
+        <div class="field field--wide"><label>Имя монстра</label><input id="monName" maxlength="30" placeholder="Гоблин-вожак"></div>
+        <div class="field field--wide"><label>Ссылка на фото</label><input id="monUrl" placeholder="https://... или загрузи файл ниже"></div>
+        <div class="field field--wide"><label>Файл с фото</label><input id="monFile" type="file" accept="image/*"></div>
+        <div class="field"><label>Хиты</label><input id="monHp" type="number" min="1" max="400" value="18"></div>
+        <div class="field"><label>КД</label><input id="monAc" type="number" min="1" max="30" value="13"></div>
+        <div class="field"><label>Бонус атаки</label><input id="monMod" type="number" min="0" max="15" value="2"></div>
+        <div class="field"><label>Базовый урон</label><input id="monDmg" type="number" min="0" max="60" value="4"></div>
+        <div class="field field--wide"><label>Навыки (по строке: Название | урон)</label>
+          <textarea id="monSkills" rows="3">Удар дубиной | 4
+Рёв | 2</textarea>
+        </div>
+        <div class="field field--wide"><label>Описание</label><textarea id="monText" maxlength="140" rows="2" placeholder="Воняет болотом и дурно пахнет"></textarea></div>
+      </div>
+      <div style="display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:end">
+        <div class="mon-preview" id="monPreview"></div>
+        <button class="btn btn--gold" data-act="addmonster" style="height:44px">Выставить монстра</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Монстры сессии — ${s.monsters.length}</h2>
+      <div class="monster-grid">
+        ${list || '<p class="empty">Мастер ещё никого не выставил.</p>'}
+      </div>
+    </div>
+  </section>`;
+}
+
+function bindBestiary() {
+  const urlEl = $('#monUrl'), fileEl = $('#monFile');
+  if (urlEl) urlEl.addEventListener('input', () => { monImg = urlEl.value.trim(); drawMonPreview(); });
+  if (fileEl) fileEl.addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    readImageFile(f, data => { monImg = data; drawMonPreview(); toast('Фото загружено'); });
+  });
+  drawMonPreview();
+}
+
+function drawMonPreview() {
+  const p = $('#monPreview');
+  if (!p) return;
+  p.innerHTML = monImg ? `<img src="${esc(monImg)}" alt="">` : '<span class="empty">нет фото</span>';
+}
+
+/* ---------- отряд: правка игроков (только ГМ) ---------- */
+function viewParty(s) {
+  const players = party(s);
+  if (!players.length) {
+    return `<section class="view"><div class="panel">
+      <h2>Отряд</h2>
+      <p class="empty">В сессии пока нет игроков. Передай им код ${s.code}.</p>
+    </div></section>`;
+  }
+
+  const approved = s.cards.filter(c => c.status === 'approved');
+  const clsOpts = k => CLASS_KEYS.map(x =>
+    `<option value="${x}" ${k === x ? 'selected' : ''}>${CLASSES[x].name}</option>`).join('');
+
+  return `<section class="view">
+    ${players.map(p => {
+      const own = approved.filter(c => c.cls === p.cls);
+      const other = approved.filter(c => c.cls !== p.cls);
+      const row = c => `<label class="pick">
+          <input type="checkbox" data-chg="deck" data-id="${c.id}" data-player="${p.id}" ${c.ownerId === p.id ? 'checked' : ''}>
+          ${esc(c.title)} <em>${c.cost} · ${clsName(c.cls)}</em>
+        </label>`;
+
+      return `<div class="panel">
+        <h2>${esc(p.name)} ${p.id === ID.me ? '<span class="tag">это ты</span>' : ''}</h2>
+        <div class="form__grid">
+          <div class="field"><label>Имя</label><input id="pf_name_${p.id}" value="${esc(p.name)}"></div>
+          <div class="field"><label>Класс</label><select id="pf_cls_${p.id}">${clsOpts(p.cls)}</select></div>
+          <div class="field"><label>Уровень</label><input id="pf_level_${p.id}" type="number" min="1" max="20" value="${p.level || 1}"></div>
+          <div class="field"><label>КД</label><input id="pf_ac_${p.id}" type="number" min="1" max="30" value="${p.ac}"></div>
+          <div class="field"><label>Макс. хиты</label><input id="pf_maxhp_${p.id}" type="number" min="1" max="300" value="${p.maxHp}"></div>
+          <div class="field"><label>Текущие хиты</label><input id="pf_hp_${p.id}" type="number" min="0" max="300" value="${p.hp}"></div>
+          <div class="field field--wide"><label>Оружие</label><input id="pf_weapon_${p.id}" value="${esc(p.weapon || '')}" placeholder="Длинный меч"></div>
+          <div class="field field--wide"><label>Вещи (через запятую)</label><textarea id="pf_items_${p.id}" rows="2">${esc(p.items || '')}</textarea></div>
+        </div>
+        <button class="btn btn--gold" data-act="saveplayer" data-id="${p.id}">Сохранить параметры</button>
+
+        <hr class="rule">
+        <h3 class="sect" style="margin-bottom:10px">Колода · карты класса «${clsName(p.cls)}»</h3>
+        <p class="hint" style="margin:0 0 10px">Отметь карты, закреплённые за этим бойцом. Для полной колоды нужно двенадцать карт.</p>
+        <div class="deckpick">${own.map(row).join('') || '<p class="empty">Нет карт этого класса.</p>'}</div>
+
+        ${other.length ? `
+          <h3 class="sect" style="margin:18px 0 10px">Карты других классов</h3>
+          <div class="deckpick">${other.map(row).join('')}</div>` : ''}
+      </div>`;
+    }).join('')}
+  </section>`;
+}
+
+/* ---------- награды (только ГМ) ---------- */
+function viewLoot(s) {
+  const cfg = s.loot || defaultLoot();
+  const pool = new Set(cfg.pool || []);
+  const groups = {};
+  ITEMS.forEach(i => { (groups[i.rarity] = groups[i.rarity] || []).push(i); });
+  const order = ['common', 'uncommon', 'rare', 'veryrare', 'legendary'];
+
+  const blocks = order.map(r => {
+    const list = groups[r] || [];
+    return `<h3 class="sect" style="margin:18px 0 10px">${RARITY_ITEM[r]} — ${list.filter(i => pool.has(i.id)).length}/${list.length}</h3>
+      <div class="deckpick">
+        ${list.map(i => `<label class="pick">
+          <input type="checkbox" data-chg="pool" data-id="${i.id}" ${pool.has(i.id) ? 'checked' : ''}>
+          ${esc(i.name)} <em>${esc(RARITY_ITEM[r])}</em>
+        </label>`).join('')}
+      </div>`;
+  }).join('');
+
+  return `<section class="view">
+    <div class="panel">
+      <h2>Награда за победу</h2>
+      <p class="hint">Отметь предметы, которые могут выпасть. Игроки этого не видят: при победе каждый получит свой набор из пула и выберет один предмет.</p>
+      <div class="form__grid">
+        <div class="field"><label>Вариантов на игрока</label>
+          <select data-chg="lootcount">
+            ${[1, 2, 3].map(n => `<option value="${n}" ${((cfg.count || 2) === n) ? 'selected' : ''}>${n}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>В пуле</label><div style="padding-top:9px;color:var(--muted)">${pool.size} предметов</div></div>
+      </div>
+      ${blocks}
+      ${pool.size === 0 ? '<p class="hint" style="margin-top:14px">Пул пуст — при победе наград не будет.</p>' : ''}
+    </div>
+  </section>`;
+}
+
+/* ---------- бой ---------- */
+function viewBattle(s) {
+  const b = s.battle, m = me(), gm = !!(m && m.isGM);
+  const p = party(s);
+  const approved = s.cards.filter(c => c.status === 'approved');
+
+  if (!b || !b.active) {
+    return `<section class="view">
+      <div class="panel">
+        <h2>Бой не начат</h2>
+        <p class="hint">Отряд: ${p.length} · монстров: ${s.monsters.length} · карт в колодах: ${approved.filter(c => c.ownerId).length}</p>
+        ${gm
+          ? `<button class="btn btn--gold" data-act="startbattle">Начать бой</button>`
+          : `<p class="hint">Бой начинает Мастер, когда монстры выставлены.</p>`}
+      </div>
+    </section>`;
+  }
+
+  if (b.over) return viewResult(s);
+
+  const cur = currentEntry(s);
+  const curPlayerId  = cur && cur.kind === 'player'  ? cur.entity.id : null;
+  const curMonsterId = cur && cur.kind === 'monster' ? cur.entity.id : null;
+  const tgtMon = pickMonster(s);
+  const tgtPl  = pickPlayer(s);
+
+  const partyHTML = p.map(x => {
+    const pct = Math.max(0, Math.round(x.hp / x.maxHp * 100));
+    const isCur = x.id === curPlayerId;
+    const isTgt = tgtPl && x.id === tgtPl.id && curMonsterId;
+    const clickable = curMonsterId && gm && x.hp > 0;
+    const pile = b.piles && b.piles[x.id];
+    const left = pile ? pile.deck.length : 0;
+    return `<div class="fighter ${isCur ? 'is-turn' : ''} ${x.hp <= 0 ? 'is-dead' : ''} ${isTgt ? 'is-target' : ''}"
+      id="fx-pl-${x.id}" ${clickable ? `data-act="selplayer" data-id="${x.id}"` : ''}>
+      <div class="fighter__name">${esc(x.name)}${isCur ? '<span class="tag" style="margin-left:auto">ход</span>' : ''}</div>
+      <div class="hpbar"><i style="width:${pct}%"></i><span>${x.hp} / ${x.maxHp}</span></div>
+      <div class="fighter__meta">${esc(clsName(x.cls))} · ур. ${x.level || 1}<br>КД ${x.ac} · защита ${x.block || 0}<br>${esc(x.weapon || '—')}${x.items ? ' · ' + esc(x.items) : ''}<br>в колоде: ${left}</div>
+    </div>`;
+  }).join('');
+
+  const monstersHTML = s.monsters.map(x => {
+    const pct = Math.max(0, Math.round(x.hp / x.maxHp * 100));
+    const isCur = x.id === curMonsterId;
+    const isTgt = tgtMon && x.id === tgtMon.id && curPlayerId;
+    const clickable = curPlayerId && x.hp > 0;
+    const skills = x.skills && x.skills.length ? x.skills : [{ name: 'Атака', dmg: 0 }];
+
+    return `<article class="monster ${x.hp <= 0 ? 'is-dead' : ''} ${isCur ? 'is-turn' : ''} ${isTgt ? 'is-target' : ''}"
+      id="fx-mon-${x.id}" ${clickable ? `data-act="selmon" data-id="${x.id}"` : ''}>
+      <div class="monster__img">${x.img ? `<img src="${esc(x.img)}" alt="${esc(x.name)}">` : '<span>☠</span>'}</div>
+      <h3 class="monster__name">${esc(x.name)}</h3>
+      <div class="hpbar"><i style="width:${pct}%"></i><span>${x.hp} / ${x.maxHp}</span></div>
+      <div class="monster__meta">КД ${x.ac} · бонус +${x.mod != null ? x.mod : 2}</div>
+      ${isCur && gm ? `
+        <select class="mini" data-chg="skill" data-id="${x.id}">
+          ${skills.map((k, i) => `<option value="${i}" ${i === (x.attackIdx || 0) ? 'selected' : ''}>${esc(k.name)} · ${k.dmg}</option>`).join('')}
+        </select>
+        <button class="btn btn--sm btn--gold" data-act="monattack" data-id="${x.id}">Атаковать</button>` : ''}
+    </article>`;
+  }).join('');
+
+  let turnHTML = '';
+  if (cur) {
+    const pips = Array.from({ length: BASE_AP }, (_, i) =>
+      `<span class="pip ${i < b.ap ? 'on' : ''}"></span>`).join('');
+
+    const isPlayerTurn = cur.kind === 'player';
+    const canAct = isPlayerTurn
+      ? (ID.me === cur.entity.id || gm)
+      : gm;
+
+    turnHTML = `<div class="turnbar">
+      <b>${isPlayerTurn ? 'Ход отряда: ' : 'Ход монстра: '}${esc(cur.entity.name)}</b>
+      ${isPlayerTurn ? `<span class="ap" title="Действия">${pips}</span>` : ''}
+      <span class="hint" style="margin:0">Раунд ${b.round}</span>
+      <button class="btn btn--sm ${isPlayerTurn ? '' : 'btn--gold'}" data-act="endturn"
+        style="margin-left:auto" ${canAct ? '' : 'disabled'}>
+        ${isPlayerTurn ? 'Завершить ход' : 'Пропустить ход'}
+      </button>
+    </div>`;
+  }
+
+  let handHTML = '';
+  if (cur && cur.kind === 'player') {
+    const canPlay = (ID.me === cur.entity.id || gm);
+    handHTML = `<div>
+      <p class="hint" style="margin:0 0 12px">
+        ${canPlay
+          ? 'Цель: <b>' + (tgtMon ? esc(tgtMon.name) : '—') + '</b>. Клик по монстру меняет цель, клик по карте — розыгрыш. Разыгранная карта уходит в конец колоды.'
+          : 'Ход ' + esc(cur.entity.name) + '. Ждём его решения.'}
+      </p>
+      <div class="card-grid">
+        ${cur.entity.hand.map(id => {
+          const c = s.cards.find(x => x.id === id);
+          if (!c) return '';
+          const ok = canPlay && c.cost <= b.ap;
+          return cardHTML(c, {
+            className: ok ? 'card--playable' : 'card--tired',
+            attrs: ok ? `data-act="play" data-id="${c.id}"` : ''
+          });
+        }).join('') || '<p class="empty">Рука пуста — заверши ход.</p>'}
+      </div>
+    </div>`;
+  }
+
+  return `<section class="view">
+    <div class="battle">
+      <div class="fighters">${partyHTML}</div>
+
+      <div class="panel">
+        ${turnHTML}
+        ${handHTML}
+        <ul class="log">${b.log.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      </div>
+
+      <div class="monsters">${monstersHTML}</div>
+    </div>
+  </section>`;
+}
+
+/* ---------- экран победы / поражения ---------- */
+function viewResult(s) {
+  const b = s.battle;
+  const m = me();
+  const gm = !!(m && m.isGM);
+  const win = !!b.victory;
+  const players = party(s);
+
+  let blocks = '';
+
+  if (win) {
+    players.forEach(p => {
+      const rw = (b.rewards || {})[p.id];
+      if (!rw) return;
+
+      const own = gm || (m && m.id === p.id);
+      let inner;
+
+      if (!own) {
+        inner = `<p class="hint" style="margin:0">${rw.picked ? 'Награда выбрана.' : 'Выбирает награду…'}</p>`;
+      } else if (rw.picked) {
+        inner = `<div class="reward-grid">${itemHTML(rw.picked)}</div>
+          <p class="hint" style="margin:10px 0 0">Награда забрана.</p>`;
+      } else if (!rw.choices.length) {
+        inner = `<p class="hint" style="margin:0">Мастер не назначил награду для этого бойца.</p>`;
+      } else {
+        inner = `<div class="reward-grid">${rw.choices.map(it => itemHTML(it,
+          `<button class="btn btn--sm btn--gold" data-act="pickreward" data-id="${p.id}" data-item="${it.id}">Взять</button>`
+        )).join('')}</div>`;
+
+        if (gm) {
+          inner += `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+            <button class="btn btn--sm" data-act="reroll" data-id="${p.id}">Перегенерировать</button>
+            <select class="mini" data-chg="addreward" data-id="${p.id}" style="max-width:260px">
+              <option value="">— добавить предмет в набор —</option>
+              ${ITEMS.map(i => `<option value="${i.id}">${esc(i.name)} · ${RARITY_ITEM[i.rarity]}</option>`).join('')}
+            </select>
+          </div>`;
+        }
+      }
+
+      blocks += `<div class="panel" style="margin-top:16px">
+        <h2>${esc(p.name)} · ${esc(clsName(p.cls))}</h2>
+        ${inner}
+      </div>`;
+    });
+  }
+
+  return `<section class="view">
+    <div class="result ${win ? 'result--win' : 'result--lose'}">
+      <h1>${win ? 'Победа' : 'Поражение'}</h1>
+      <p>${win
+        ? 'Монстры повержены. Раундов: ' + b.round
+        : 'Отряд пал. Монстры победили.'}</p>
+    </div>
+
+    ${win ? blocks : ''}
+
+    ${gm ? `<div class="panel" style="margin-top:18px">
+        <h2>Мастер</h2>
+        <p class="hint">${win
+          ? 'Награды сгенерированы из твоего пула. Игроки видят только свои варианты.'
+          : 'Бой проигран. Можно готовить следующий.'}</p>
+        <button class="btn btn--gold" data-act="toblind">Следующий бой</button>
+      </div>`
+      : `<p class="hint" style="margin-top:18px">${win
+          ? 'Выбери награду. Затем Мастер начнёт следующий бой.'
+          : 'Мастер готовит следующий бой.'}</p>`}
+  </section>`;
+}
+
+/* ---------- сессия ---------- */
+function viewSession(s) {
+  const m = me();
+  const gm = !!(m && m.isGM);
+  const mus = s.music || { url: '', on: false, muted: false };
+  const canSit = amGM();
+
+  return `<section class="view">
+    <div class="panel">
+      <h2>Сессия «${esc(s.title)}»</h2>
+      <p class="hint">Приватная комната. Код нужно передать своим игрокам — они открывают эту же ссылку на своих устройствах.</p>
+
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px">
+        <span class="codechip" style="font-size:19px;letter-spacing:.4em;padding:8px 16px">${s.code}</span>
+        <button class="btn" data-act="copy">Скопировать код</button>
+        <button class="btn" data-act="copylink">Скопировать ссылку</button>
+      </div>
+
+      <h3 class="sect" style="margin-bottom:12px">За столом — ${s.players.length}</h3>
+      <ul class="list">
+        ${s.players.map(x => `<li>
+          <span class="who__name">${esc(x.name)}${x.isGM ? '<span class="badge">ГМ</span>' : ''}${x.id === ID.me ? '<span class="tag">это ты</span>' : ''}</span>
+          ${x.isGM
+            ? '<span class="tag">ведёт бой</span>'
+            : `<span class="tag">${esc(clsName(x.cls))} · ур. ${x.level || 1}</span><span class="tag">${x.hp}/${x.maxHp} хп</span><span class="tag">КД ${x.ac}</span>`}
+          ${canSit ? `<button class="btn btn--sm btn--ghost" data-act="sit" data-id="${x.id}">сесть за</button>` : ''}
+        </li>`).join('')}
+      </ul>
+      ${canSit ? '<p class="hint" style="margin-top:14px">Кнопка «сесть за» переключает твой экран на другого персонажа — так Мастер проверяет, что видит игрок. Вернуться можно, нажав «сесть за» себя.</p>' : ''}
+
+      ${gm ? `<hr class="rule">
+      <h3 class="sect" style="margin-bottom:10px">Музыка боя</h3>
+      <p class="hint" style="margin:0 0 10px">Вставь ссылку на YouTube или прямой файл — на сайте играет только звук, картинка не показывается. Каждому устройству нужно один раз нажать «♪ вкл» в шапке, чтобы браузер разрешил звук.</p>
+      <div class="form__grid">
+        <div class="field field--wide"><label>Ссылка</label>
+        <input id="musUrl" value="${esc(mus.url || '')}" placeholder="https://www.youtube.com/watch?v=..."></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn--gold" data-act="music-on">Транслировать</button>
+        <button class="btn" data-act="music-off">Остановить</button>
+        ${mus.url ? `<span class="tag">${mus.on && !mus.muted ? 'звук идёт' : 'звук выключен'}</span>` : ''}
+      </div>` : (mus.url && mus.on ? '<p class="hint" style="margin-top:14px">В таверне звучит музыка Мастера.</p>' : '')}
+
+      <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap">
+        <button class="btn" data-act="leave">Выйти из сессии</button>
+        ${gm ? '<button class="btn btn--danger" data-act="delsession">Удалить сессию</button>' : ''}
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ---------- демо ---------- */
+function svgMonster(glyph, c1, c2) {
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/>
+      </linearGradient></defs>
+      <rect width="200" height="200" fill="url(#g)"/>
+      <text x="100" y="145" font-size="112" text-anchor="middle">${glyph}</text>
+    </svg>`);
+}
+
+async function seedDemo() {
+  let code = null;
+  for (let i = 0; i < 25; i++) {
+    const c = randCode();
+    if (!(await API.get(c))) { code = c; break; }
+  }
+  if (!code) { toast('Не удалось подобрать код'); return; }
+
+  const gm = { id: uid(), name: 'Мастер', isGM: true, hp: 0, maxHp: 0, ac: 0, block: 0, hand: [] };
+
+  const p1 = makePlayer('Торин', 'warrior');
+  p1.level = 2; p1.ac = 13; p1.weapon = 'Длинный меч'; p1.items = 'Верёвка, факел';
+
+  const p2 = makePlayer('Лиара', 'mage');
+  p2.level = 1; p2.ac = 11; p2.weapon = 'Посох'; p2.items = 'Зелье лечения, свиток';
+
+  const p3 = makePlayer('Кай', 'rogue');
+  p3.level = 1; p3.ac = 12; p3.weapon = 'Два кинжала'; p3.items = 'Отмычки';
+
+  const cards = starterTemplates().map(t => ({
+    ...t, id: uid(), author: 'Колода Мастера', authorId: '',
+    ownerId: '', status: 'approved', note: '', createdAt: Date.now()
+  }));
+
+  const byCls = { warrior: p1.id, mage: p2.id, rogue: p3.id };
+  cards.forEach(c => { if (byCls[c.cls]) c.ownerId = byCls[c.cls]; });
+
+  const monsters = [
+    {
+      id: uid(), name: 'Гоблин-вожак', img: svgMonster('👹', '#3e5c3a', '#1a2418'),
+      maxHp: 18, hp: 18, ac: 13, mod: 2, attackIdx: 0,
+      skills: [{ name: 'Удар дубиной', dmg: 4 }, { name: 'Рёв', dmg: 2 }],
+      text: 'Воняет болотом и дурно пахнет.'
+    },
+    {
+      id: uid(), name: 'Молодой дракон', img: svgMonster('🐉', '#7a2a1a', '#2a0e08'),
+      maxHp: 34, hp: 34, ac: 16, mod: 4, attackIdx: 0,
+      skills: [{ name: 'Кислотное дыхание', dmg: 7 }, { name: 'Укус', dmg: 5 }],
+      text: 'Чешуя блестит, как мокрый камень.'
+    }
+  ];
+
+  const s = {
+    code, title: 'Пробный бой в «Пьяном гоблине»', createdAt: Date.now(),
+    gmId: gm.id, players: [gm, p1, p2, p3], cards, monsters, battle: null,
+    music: { url: '', on: false, muted: false },
+    loot: defaultLoot(), blind: false
+  };
+
+  await API.put(code, s);
+  session = s;
+  ID = { code, me: gm.id, gm: true };
+  saveS();
+  connect(code);
+  tab = 'battle';
+  startBattle();
+}
+
+/* ---------- копирование ---------- */
+function copyText(text, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => toast(okMsg))
+      .catch(() => toast(text));
+  } else {
+    toast(text);
+  }
+}
+function copyCode() {
+  if (!ID.code) return;
+  copyText(ID.code, 'Код скопирован: ' + ID.code);
+}
+function copyLink() {
+  if (!ID.code) return;
+  const url = location.origin + location.pathname + '?code=' + ID.code;
+  copyText(url, 'Ссылка скопирована');
+}
+
+/* ---------- события ---------- */
+function onClick(e) {
+  if (e.target.closest('select')) return;
+
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+
+  const act = t.dataset.act;
+  const id  = t.dataset.id;
+
+  if (busy) return;
+
+  switch (act) {
+    case 'tab':      tab = t.dataset.tab; editingId = null; render(); break;
+    case 'create':   createSession(($('#sTitle') || {}).value, ($('#sName') || {}).value); break;
+    case 'join':     joinSession(($('#jCode') || {}).value.trim().toUpperCase(), ($('#jName') || {}).value, ($('#jCls') || {}).value); break;
+    case 'sit':      sitAs(id); break;
+    case 'seed':     seedDemo(); break;
+    case 'roll':     rollD20(); break;
+    case 'mute':     toggleMute(); break;
+    case 'music-on': setMusic(($('#musUrl') || {}).value, true); break;
+    case 'music-off': setMusic(($('#musUrl') || {}).value, false); break;
+    case 'savecard': saveCard(); break;
+    case 'canceledit': editingId = null; tab = isGM() ? 'deck' : 'cards'; render(); break;
+    case 'edit':     editingId = id; tab = 'forge'; render(); break;
+    case 'approve':  setStatus(id, 'approved'); break;
+    case 'reject':   rejectCard(id); break;
+    case 'reopen':   setStatus(id, 'pending'); break;
+    case 'addmonster': { const img = monImg; monImg = ''; addMonsterFrom('mon', img); break; }
+    case 'delmon':   delMonster(id); break;
+    case 'saveplayer': savePlayer(id); break;
+    case 'startbattle': startBattle(); break;
+    case 'play':     playCard(id); break;
+    case 'monattack': monsterAttack(id); break;
+    case 'endturn':  endTurn(); break;
+    case 'selmon':   targetMonsterId = id; render(); break;
+    case 'selplayer': targetPlayerId = id; render(); break;
+    case 'copy':     copyCode(); break;
+    case 'copylink': copyLink(); break;
+    case 'leave':    leave(); break;
+    case 'delsession': delSession(); break;
+    case 'pickreward': pickReward(id, t.dataset.item); break;
+    case 'reroll':   rerollReward(id); break;
+    case 'toblind':  toBlind(); break;
+    case 'bstart':   startNextBattle(); break;
+    case 'bunblind': unBlind(); break;
+    case 'baddmon':  addMonsterFrom('b', ($('#bUrl') || {}).value || ''); break;
+  }
+}
+
+function onChange(e) {
+  const t = e.target.closest('[data-chg]');
+  if (!t) return;
+  const kind = t.dataset.chg;
+  const id = t.dataset.id;
+
+  if (kind === 'owner') {
+    setCardOwner(id, t.value);
+  } else if (kind === 'deck') {
+    const playerId = t.dataset.player;
+    if (t.checked) setCardOwner(id, playerId);
+    else {
+      const s = sess();
+      const c = s && s.cards.find(x => x.id === id);
+      if (c && c.ownerId === playerId) setCardOwner(id, '');
+      else render();
+    }
+  } else if (kind === 'skill') {
+    const s = sess();
+    if (!s || !isGM()) return;
+    const mon = s.monsters.find(x => x.id === id);
+    if (!mon) return;
+    mon.attackIdx = Math.max(0, parseInt(t.value, 10) || 0);
+    saveDB();
+  } else if (kind === 'pool') {
+    const s = sess();
+    if (!s || !isGM()) return;
+    s.loot = s.loot || defaultLoot();
+    const set = new Set(s.loot.pool || []);
+    if (t.checked) set.add(id); else set.delete(id);
+    s.loot.pool = [...set];
+    saveDB();
+    render();
+  } else if (kind === 'lootcount') {
+    const s = sess();
+    if (!s || !isGM()) return;
+    s.loot = s.loot || defaultLoot();
+    s.loot.count = Math.max(1, Math.min(3, parseInt(t.value, 10) || 2));
+    saveDB();
+    render();
+  } else if (kind === 'addreward') {
+    addRewardChoice(id, t.value);
+  }
+}
+
+document.addEventListener('click', onClick);
+document.addEventListener('change', onChange);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault();
+});
+
+/* ---------- запуск ---------- */
+async function boot() {
+  const params = new URLSearchParams(location.search);
+  const fromLink = (params.get('code') || '').toUpperCase();
+
+  if (fromLink) {
+    const jc = $('#jCode');
+    if (jc) jc.value = fromLink;
+  }
+
+  if (ID.code) {
+    const s = await API.get(ID.code);
+    if (s) {
+      session = s;
+      connect(ID.code);
+    } else {
+      ID = { code: null, me: null, gm: false };
+      saveS();
+    }
+  }
+  render();
+
+  if (fromLink && !session) {
+    const jc = $('#jCode');
+    if (jc) { jc.value = fromLink; jc.focus(); }
+  }
+}
+
+boot();
+</script>
+</body>
+</html>

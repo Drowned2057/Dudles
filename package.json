@@ -1,0 +1,13 @@
+{
+  "name": "dnd-arena",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Таверна Мастера — карточные бои D&D с общими сессиями по сети",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
